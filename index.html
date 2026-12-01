@@ -253,6 +253,32 @@ tr.top3 td{background:rgba(167,213,0,.12)}
 @media (prefers-reduced-transparency:reduce){.top,.bar,.tbar{background:var(--cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){:root{--label2:rgba(60,60,67,.92);--sep:rgba(60,60,67,.5)}.card,.ang{box-shadow:inset 0 0 0 1px var(--sep)}}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--label2:rgba(235,235,245,.9);--sep:rgba(84,84,88,.9)}}
+
+/* ---- Apple design elements: symbol icons, Liquid Glass on the functional layer ---- */
+:root{--glass:rgba(255,255,255,.66);--glass-edge:rgba(255,255,255,.75);--glass-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);--on-fill:#fff}
+@media (prefers-color-scheme:dark){:root{--glass:rgba(40,40,44,.6);--glass-edge:rgba(255,255,255,.14);--glass-shadow:0 8px 28px rgba(0,0,0,.5);--on-fill:#000}}
+.sy{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+button:has(> .sy){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btns > button:has(> .sy){width:100%}
+.photo .sy{width:22px;height:22px}
+.risk .lv h1{display:flex;align-items:center;gap:10px}
+.risk .lv h1 .sy{width:.9em;height:.9em}
+/* glass: navigation bar and progress header */
+.top{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:none}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(var(--bg),transparent);opacity:.7}
+.bar{margin:8px -6px 0;padding:10px 14px 12px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:var(--glass-shadow),inset 0 .5px 0 var(--glass-edge);top:calc(var(--hh,60px) + 6px)}
+/* floating bottom toolbar: glass capsule + prominent action, with a scroll edge effect */
+.tbar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.tbar::before{content:"";position:absolute;inset:-24px 0 0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%);background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent))}
+.mic{width:54px;height:54px;background:var(--glass);color:var(--label);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:var(--glass-shadow),inset 0 .5px 0 var(--glass-edge)}
+.tbar .primary{min-height:54px;border-radius:27px;box-shadow:0 8px 22px -6px rgba(0,0,0,.3)}
+/* sheet floats with rounded corners */
+.sheet .in{margin:0 8px calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px);border-radius:28px;padding-bottom:20px;background:color-mix(in srgb,var(--cell) 92%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:0 20px 60px rgba(0,0,0,.28),inset 0 .5px 0 var(--glass-edge)}
+.sheet .grab .barrow button{background:var(--fill);border-radius:22px;padding:0 16px;color:var(--label);font-weight:500}
+/* photo tile done badge */
+.ang.done::after{content:"";position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+@media (prefers-reduced-transparency:reduce){.top,.bar,.mic,.sheet .in{background:var(--cell);-webkit-backdrop-filter:none;backdrop-filter:none}.tbar::before{display:none}}
+@media (prefers-contrast:more){.bar,.mic,.sheet .in{box-shadow:inset 0 0 0 1px var(--sep)}}
 </style>
 </head>
 <body>
@@ -507,6 +533,17 @@ function angleSvg(a){
 /* downscale a photo to a JPEG data URL so it can go into the PDF */
 function toJpeg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})};im.onerror=no;im.src=u})}
 
+/* symbol-style icons drawn for this app (SF Symbols may not be used on the web) */
+const SY=(d,f)=>`<svg class="sy" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO={
+ camera:SY('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/>'),
+ doc:SY('<path d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8H18M9 12.5h6M9 16h6"/>'),
+ share:SY('<path d="M12 14.5V3.5M8.5 7 12 3.5 15.5 7"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/>'),
+ send:SY('<path d="M20.5 3.5 10.5 13.5M20.5 3.5l-6.5 17-3.5-7-7-3.5z"/>'),
+ back:SY('<path d="M14.5 5 7.5 12l7 7"/>'),
+ plus:SY('<path d="M12 5v14M5 12h14"/>'),
+ warn:SY('<path d="M10.3 4.2 2.9 17.6A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-2.9L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5" stroke="var(--on-fill,#fff)"/><circle cx="12" cy="17" r=".6" stroke="var(--on-fill,#fff)"/>',1),
+ seal:SY('<path d="M12 2.8l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.8 2.7.8 2.7-2.4 1.5-.9 2.7-2.8-.2L12 21.2l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.8-2.7-.8-2.7 2.4-1.5.9-2.7 2.8.2z"/><path d="m8.5 12 2.4 2.4 4.6-4.8" stroke="var(--on-fill,#fff)"/>',1)};
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const S={why:{},obd:null,user:null,car:null,km:0,qs:[],ans:{},note:{},img:{},ph:{},draft:{},vv:{},voice:[],start:0,end:0,screen:'login',sent:false,sheet:false,vtext:'',vmap:null,vmsg:'',lerr:'',reportNo:0};
 let rec=null,tick=null;
@@ -638,7 +675,7 @@ function qCard(q){
   const im=S.img[q.id];
   const extra=(a==='nok'||(q.photo&&a))?`<div class="extra">
     ${a==='nok'?`<textarea data-note="${q.id}" rows="2" placeholder="${T('note_ph')}">${esc(S.note[q.id]||'')}</textarea>`:''}
-    <label class="photo">${im?`<img src="${im.src}" alt="">`:''}<input type="file" accept="image/*" capture="environment" data-img="${q.id}"><span>${im?T('photo_added'):(q.photo?T('add_photo_req'):T('add_photo'))}</span></label>
+    <label class="photo">${im?`<img src="${im.src}" alt="">`:''}<input type="file" accept="image/*" capture="environment" data-img="${q.id}">${im?'':ICO.camera}<span>${im?T('photo_added'):(q.photo?T('add_photo_req'):T('add_photo'))}</span></label>
   </div>`:'';
   return `<div class="card q ${a?'done':''}">
     <div class="tags">${tag(q)}${q.photo?'<span class="pill std">'+T('photo')+'</span>':''}</div>
@@ -686,7 +723,7 @@ function renderCheck(){
   <div class="track"><i style="width:${n?done/n*100:0}%"></i></div></div>
   ${photoBlock()}
   ${SECTIONS.map(s=>{const qs=S.qs.filter(q=>q.sec===s);return qs.length?`<h2>${T(s)}</h2>${s==='Test drive'?tdBrief(qs):''}${qs.map(qCard).join('')}`:''}).join('')}
-  <div class="btns"><button id="back">${T('back_vehicle')}</button></div>
+  <div class="btns"><button id="back" class="ib">${ICO.back}<span>${T('back_vehicle')}</span></button></div>
   <div class="tbar"><div class="in"><button class="mic" id="mic" aria-label="${T('voice_note')}">${MIC}</button><button class="primary" id="fin">${T('finish')}</button></div></div>
   ${S.sheet?sheet():''}`;
   updTimer();
@@ -843,7 +880,7 @@ function assess(){
 }
 const srcTxt=q=>q.src==='obd'?T('obd_src'):(q.src==='model'?T('known_src')+' '+cv(S.car.key):q.src==='km'?T('tag_km'):T(q.sec))+(S.vv[q.id]?' · '+T('voice_conf'):S.img[q.id]?' · '+T('photo_src'):'');
 function riskBlock(r){
-  return `<div class="risk ${r.level}"><div class="lv"><h1>${r.label}</h1><p>${esc(r.why)}</p></div>
+  return `<div class="risk ${r.level}"><div class="lv"><h1>${r.level==='green'?ICO.seal:ICO.warn}<span>${r.label}</span></h1><p>${esc(r.why)}</p></div>
     <div class="nx"><b>${T('next_action')}</b> ${r.action}<div class="nums"><div><span>${T('est_cost')}</span><b>${r.hi?rng([r.lo,r.hi]):eur(0)}</b></div><div><span>${T('checked')}</span><b>${S.qs.length-r.unk.length} / ${S.qs.length}</b></div></div></div></div>`;
 }
 function findings(r){
@@ -867,9 +904,9 @@ function renderResult(){
     ${S.obd==='done'?'':`<div class="row"><span>${T('obd')}</span><span class="small v-cant">${T('r_noscan')}</span></div>`}</div>
   ${miss.length?`<div class="card"><h2 style="margin-top:0">${T('missing_photos')} (${miss.length})</h2>${miss.map(t=>`<div class="row"><span>${esc(t)}</span></div>`).join('')}</div>`:''}
   ${S.sent?`<div class="toast">${T('saved_overview')}</div>`:''}
-  <div class="btns"><button class="lime" id="rep">${T('view_report')}</button><button class="primary" id="pdf1">${T('export')}</button><p class="small" id="pmsg" role="status" style="margin:0;color:var(--dg)"></p>
-  <button class="primary" id="send" ${S.sent?'disabled':''}>${T('send')}</button>
-  <button id="edit">${T('back_q')}</button><button id="new">${T('new')}</button></div>`;
+  <div class="btns"><button class="lime" id="rep">${ICO.doc}<span>${T('view_report')}</span></button><button class="lime" id="pdf1">${ICO.share}<span>${T('export')}</span></button><p class="small" id="pmsg" role="status" style="margin:0;color:var(--dg)"></p>
+  <button class="primary" id="send" ${S.sent?'disabled':''}>${ICO.send}<span>${T('send')}</span></button>
+  <button id="edit">${ICO.back}<span>${T('back_q')}</span></button><button id="new">${ICO.plus}<span>${T('new')}</span></button></div>`;
   document.getElementById('rep').onclick=()=>{S.screen='report';render();window.scrollTo(0,0)};
   document.getElementById('pdf1').onclick=()=>exportPDF('pmsg');
   document.getElementById('send').onclick=()=>{S.sent=true;renderResult()};
@@ -888,7 +925,7 @@ function renderReport(){
     <div class="note">${esc(v.conf)}</div></div>`).join('');
   const r=assess();
   app.innerHTML=`
-  <div class="btns" style="margin:0 0 6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button id="bk">${T('back_result')}</button><button class="primary" style="min-height:44px;font-size:16px" id="pdf2">${T('export_short')}</button></div><p class="small" id="pmsg" role="status" style="margin:4px 0;color:var(--dg)"></p>
+  <div class="btns" style="margin:0 0 6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button id="bk">${ICO.back}<span>${T('back_result')}</span></button><button class="primary" style="min-height:44px;font-size:16px" id="pdf2">${ICO.share}<span>${T('export_short')}</span></button></div><p class="small" id="pmsg" role="status" style="margin:4px 0;color:var(--dg)"></p>
   <article class="rep">
     <div class="hd"><img src="${LOGO}" alt="Kamux"><div class="cap">${T('rep_title')}</div>
       <div class="meta">${T('trade_in')} · ${T('no')} ${d.no} · ${d.date}, ${d.time}</div></div>

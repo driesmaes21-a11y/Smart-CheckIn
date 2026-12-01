@@ -122,7 +122,7 @@ A single column, max 600px, 16px insets and safe-area padding. Section headers s
 
 ## Elevation & Depth
 
-Flat cells on a grouped background. Material blur only on floating bars (navigation bar, progress header, bottom toolbar). Selected segments and the switch knob use Apple's soft control shadow; the sheet has a large soft shadow and a dimming scrim.
+Two layers, as in Apple's Liquid Glass model. The content layer is flat: opaque cells on a grouped background. The functional layer floats above it in glass (`backdrop-filter: blur(24px) saturate(1.4)`, a translucent fill, a 0.5px top highlight and a soft shadow): the navigation bar, the floating progress panel, the round voice button and the voice sheet. The bottom toolbar has no bar of its own; a scroll edge effect (blur and fade) sits behind the floating buttons. With Reduce Transparency the glass turns opaque.
 
 ## Shapes
 
@@ -136,6 +136,9 @@ Flat cells on a grouped background. Material blur only on floating bars (navigat
 - **Segmented control:** for OK / Not OK / Can't check and EN / FI. The selected segment is a raised white pill with coloured semibold text.
 - **Switch:** iOS switch for Remember Me.
 - **Sheet:** grabber, Close leading, centred title, swipe down, Escape key or scrim tap to close; focus moves in and back.
+- **Symbol icons:** own SVG icons drawn in the style of SF Symbols (24 grid, 1.9 stroke, round caps), sized to the adjacent text: camera, document, share, send, back, plus, warning, seal and the mic. SF Symbols themselves may not be used on the web.
+- **Floating toolbar:** glass voice button on the leading edge, prominent Finish capsule on the trailing edge.
+- **Button budget:** one prominent (filled) button per screen; other actions are tinted or plain.
 - **Verdict cell:** state-tinted header with a large title, then the next action and the totals.
 
 ## Do's and Don'ts
