@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T15:00:00Z",
+  "title": "Design System: Kamux Smart Check-in",
+  "extensions": {
+    "colorMeta": {
+      "tint-light": {
+        "role": "primary",
+        "displayName": "Kamux Green tint",
+        "canonical": "#005834"
+      },
+      "tint-dark": {
+        "role": "primary",
+        "displayName": "Kamux Lime tint (dark)",
+        "canonical": "#a7d500"
+      },
+      "grouped-bg-light": {
+        "role": "neutral",
+        "displayName": "Grouped Background",
+        "canonical": "#f2f2f7"
+      }
+    },
+    "typographyMeta": {
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "Screen titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Content and buttons, 17 pt default, scales with iOS Text Size."
+      }
+    },
+    "shadows": [
+      {
+        "name": "control",
+        "value": "0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04)",
+        "purpose": "Selected segment and switch knob."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -10px 40px rgba(0,0,0,.2)",
+        "purpose": "Voice sheet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "opacity 120ms ease-out",
+        "purpose": "Buttons dim to 60% while pressed."
+      },
+      {
+        "name": "switch",
+        "value": "transform 200ms ease-out",
+        "purpose": "Switch knob."
+      },
+      {
+        "name": "progress",
+        "value": "width 250ms ease-out",
+        "purpose": "Progress view fill."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "report-stack",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Prominent Button",
+      "kind": "button",
+      "refersTo": "button-prominent",
+      "description": "Main action of a screen.",
+      "html": "<button class=\"ds-p\">Start Check-in</button>",
+      "css": ".ds-p{background:#005834;color:#fff;border:0;border-radius:25px;min-height:50px;width:100%;font:600 17px -apple-system,system-ui,sans-serif}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "description": "OK / Not OK / Can't check.",
+      "html": "<div class=\"ds-s\"><button class=\"on\">OK</button><button>Not OK</button><button>Can't check</button></div>",
+      "css": ".ds-s{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(118,118,128,.12);border-radius:9px;padding:2px;gap:2px}.ds-s button{border:0;background:none;border-radius:7px;min-height:40px;font:500 15px -apple-system,system-ui,sans-serif}.ds-s .on{background:#fff;color:#1e7b34;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A native iPhone tool with a Kamux tint",
+    "overview": "Apple's iOS design language end to end; Kamux appears as the logo and the tint colour.",
+    "keyCharacteristics": [
+      "System font, scales with Text Size",
+      "Light and dark",
+      "44 pt targets"
+    ],
+    "rules": [
+      {
+        "name": "The Tint Rule",
+        "body": "Kamux green marks what you can tap or what is selected.",
+        "section": "colors"
+      }
+    ]
+  }
+}
