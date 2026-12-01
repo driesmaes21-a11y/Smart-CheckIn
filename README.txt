@@ -4,7 +4,7 @@ KAMUX SMART CHECK-IN - iPhone demo (BIPKamux-2)
 Put the app online (free, about 5 minutes) with GitHub Pages:
 1. Log in on github.com and create a new PUBLIC repository, e.g. "smart-checkin".
 2. Click "uploading an existing file" and drag ALL files and folders from this zip
-   into the page (index.html, pdf.js, manifest.json, sw.js, fonts/, icons/). Commit.
+   into the page. All files sit in one folder, no subfolders. Commit.
 3. Go to Settings > Pages > Source: "Deploy from a branch", branch "main", folder "/ (root)". Save.
 4. After about 1 minute the link appears: https://<your-name>.github.io/smart-checkin/
 
