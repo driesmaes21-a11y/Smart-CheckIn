@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Check-in demo</title>
+<meta name="theme-color" content="#005834">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical tool for a salesperson with no technical background
+   IDEA: the Kamux technical report, turned into the phone app that produces it
+   PICTURE: the working app itself; dark green header band with lime rule, like the report
+   COLOUR and TYPE: Kamux dark green, lime, mid green, light grey; red/orange only for risk. Barlow + Barlow Condensed italic caps
+   LAYOUT: centred app column, sticky progress bar, report screen mirrors the PDF */
+:root{color-scheme:light;--dg:#005834;--lime:#a7d500;--mg:#3f8f12;--grey:#f2f2f2;--line:#dcdcdc;--ink:#1a1a1a;--mut:#6b6b6b;
+--bg:#f7f7f5;--card:#fff;--red:#c8102e;--redbg:#fdeaec;--ora:#c25e00;--orabg:#fff1df;--okbg:#eef7dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--dg);border-bottom:5px solid var(--lime);color:#fff}
+.top .in{max-width:560px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top img{height:26px;width:auto;display:block}
+.top .who{font-size:14px;text-align:right;line-height:1.25;display:flex;gap:12px;align-items:center}
+.top .who b{display:block;font-weight:600}
+.top .who button{background:none;border:0;color:var(--lime);min-height:28px;padding:0;font-size:13px;font-weight:600}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1,h2,.cap{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05;margin:0;color:var(--dg);text-wrap:balance}
+h1{font-size:34px}h2{font-size:22px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin:10px 0}
+.mut{color:var(--mut)}.small{font-size:14px}
+label.f{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input[type=text],input[type=number],input[type=password],textarea{width:100%;font:16px Barlow,sans-serif;padding:12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;cursor:pointer}
+.primary{background:var(--dg);border-color:var(--dg);color:#fff;width:100%;min-height:52px;font-size:17px}
+.primary:disabled{opacity:.4;cursor:default}
+.lime{background:var(--lime);border-color:var(--lime);color:var(--dg);width:100%;min-height:52px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-weight:500;font-size:15px}
+.chip.on{background:var(--okbg);border-color:var(--dg);color:var(--dg)}
+.err{color:var(--red);font-size:14px;margin:8px 0 0}
+.login{background:var(--dg);color:#fff;margin:-16px -14px 0;padding:28px 18px 34px;border-bottom:5px solid var(--lime)}
+.login h1{color:#fff;font-size:40px}.login p{margin:8px 0 0;color:#dfe9e3}
+.demo{display:grid;gap:8px;margin-top:8px}
+.demo button{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:500}
+.demo button span{color:var(--mut);font-size:14px;white-space:nowrap}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 10px}
+.kv div{padding:7px 0;border-bottom:1px solid var(--line)}.kv div:nth-last-child(-n+2){border-bottom:0}
+.kv .k{color:var(--mut);font-size:14px}.kv .v{font-weight:600}
+.plate{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;font-size:34px;line-height:1}
+.mix{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:3px;background:var(--grey);white-space:nowrap}
+.pill.std{color:var(--mut)}.pill.model{background:var(--okbg);color:var(--dg)}.pill.km{background:var(--orabg);color:var(--ora)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.barrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:center}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.timer.over{color:var(--red)}
+.track{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.q .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.q p{margin:0 0 4px;font-weight:600}.q .how{font-size:14px;color:var(--mut);margin:0 0 12px}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans button{font-size:14px;padding:0 6px}
+.ans .ok.on{background:var(--okbg);border-color:var(--mg);color:var(--mg)}
+.ans .nok.on{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.ans .cant.on{background:var(--orabg);border-color:var(--ora);color:var(--ora)}
+.extra{margin-top:10px;display:grid;gap:8px}
+.photo{display:flex;align-items:center;gap:10px;min-height:44px;border:1px dashed var(--line);border-radius:4px;padding:6px 10px;font-size:14px;cursor:pointer}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo img{width:52px;height:40px;object-fit:cover;border-radius:3px}
+.draft{margin-top:10px;border-left:4px solid var(--lime);background:var(--grey);padding:10px}
+.draft .dl{font-size:14px;font-weight:600;color:var(--dg)}
+.draft q{display:block;font-size:14px;margin:4px 0 8px;font-style:italic}
+.draft .dbtn{display:flex;gap:8px}.draft .dbtn button{flex:1;font-size:14px}
+.mic{position:fixed;right:max(16px,calc(50vw - 264px));bottom:20px;width:64px;height:64px;border-radius:50%;background:var(--lime);border-color:var(--lime);color:var(--dg);display:grid;place-items:center;padding:0;box-shadow:0 6px 20px rgba(0,40,20,.3);z-index:8}
+.mic svg{width:28px;height:28px}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,30,15,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:10px 10px 0 0;padding:18px 16px 24px;border-top:5px solid var(--lime)}
+.rec{display:flex;align-items:center;gap:12px;margin:12px 0}
+.rec button{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--redbg);border-color:var(--red);color:var(--red);flex:none}
+.rec button.live{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.rec svg{width:26px;height:26px}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(200,16,46,.18)}}
+.map{font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}.row .c{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.v-ok,.v-nok,.v-cant{white-space:nowrap}.v-ok{color:var(--mg);font-weight:600}.v-nok{color:var(--red);font-weight:600}.v-cant{color:var(--ora);font-weight:600}
+.risk{display:grid;grid-template-columns:minmax(0,1fr);border:2px solid;margin:12px 0;background:#fff}
+.risk .lv{padding:14px 16px}.risk .lv h1{color:inherit;font-size:clamp(32px,9vw,44px)}
+.risk .lv p{margin:4px 0 0;font-size:14px}
+.risk .nx{padding:14px 16px;color:var(--ink)}
+.risk .nums{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
+.risk .nums span{display:block;font-size:13px;color:var(--mut)}
+.risk .nums b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:24px;white-space:nowrap}
+.risk.red{border-color:var(--red);color:var(--red)}.risk.red .lv{background:var(--redbg)}
+.risk.orange{border-color:var(--ora);color:var(--ora)}.risk.orange .lv{background:var(--orabg)}
+.risk.green{border-color:var(--mg);color:var(--mg)}.risk.green .lv{background:var(--okbg)}
+.fnd{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fnd:first-child{border-top:0}
+.fnd .n{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:22px;color:var(--dg);line-height:1}
+.fnd .ct{font-size:12px;font-weight:600}.fnd .o{font-size:13px;color:var(--mut)}
+.fnd .c{font-weight:600;white-space:nowrap;text-align:right}
+.tot span:last-child{white-space:nowrap}.tot{display:flex;justify-content:space-between;gap:10px;background:var(--grey);border-top:2px solid var(--dg);padding:9px 8px;font-weight:600}
+.toast{background:var(--okbg);color:var(--dg);border-left:4px solid var(--lime);padding:12px;font-weight:600;margin:10px 0}
+.btns{display:grid;gap:10px;margin-top:16px}
+.foot{font-size:13px;color:var(--mut);margin-top:24px}
+/* report */
+.rep{background:#fff;border:1px solid var(--line);margin:10px -2px}
+.rep .hd{background:var(--dg);border-bottom:5px solid var(--lime);color:#fff;padding:16px}
+.rep .hd img{height:22px;width:auto}
+.rep .hd .cap{color:#fff;font-size:26px;margin-top:12px}
+.rep .hd .meta{color:var(--lime);font-size:13px;font-weight:500;margin-top:4px}
+.rep .bd{padding:16px}
+.rep h2{font-size:19px;margin:20px 0 8px}
+.by{background:var(--grey);padding:12px;margin-top:12px}
+.by .cap{font-size:15px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:500;border-bottom:2px solid var(--dg);padding:6px 6px 4px 0}
+td{border-bottom:1px solid var(--line);padding:7px 6px 7px 0;vertical-align:top}
+tr.top3 td{background:#f6fae8}
+.sec{font-weight:600}
+.vn{background:var(--grey);border-left:4px solid var(--lime);padding:12px;font-size:14px;margin-bottom:8px}
+.vn q{display:block;font-style:italic;font-size:15px;margin:6px 0}
+.sign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:6px}
+.sign div{background:var(--grey);padding:10px;font-size:14px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+body.green{background:var(--dg)}body.green .foot{color:#cfe0d6}
+.lg{min-height:calc(100vh - 150px);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;padding:30px 4px}
+.lg img{width:min(240px,64vw);height:auto;margin-bottom:10px}
+.lg .sub{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;color:var(--lime);font-size:22px;letter-spacing:.02em;margin-bottom:34px}
+.lg form{width:100%;max-width:360px}
+.uf{display:flex;align-items:center;gap:12px;border-bottom:2px solid rgba(255,255,255,.55);margin-bottom:22px}
+.uf:focus-within{border-color:var(--lime);outline:0}
+.uf svg{width:22px;height:22px;flex:none;color:var(--lime)}
+.uf input{background:transparent!important;border:0!important;color:#fff!important;padding:12px 0!important;font-size:17px!important}
+.uf input::placeholder{color:rgba(255,255,255,.65)}
+.uf input:focus-visible{outline:0}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:-6px 0 26px}
+.lrow label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.lrow input{width:18px;height:18px;accent-color:var(--lime)}
+.lrow button{background:none;border:0;color:#fff;font-style:italic;font-weight:500;font-size:14px;padding:0;min-height:32px;text-decoration:underline}
+.lg .lime{letter-spacing:.08em}
+.lg .err{color:#ffd0d6;text-align:center}
+.lg .hint{font-size:13px;color:#cfe0d6;text-align:center;margin-top:18px}
+.lg .hint button{background:none;border:0;color:var(--lime);padding:0;min-height:32px;font-weight:600;font-size:13px;text-decoration:underline}
+.lerr{color:var(--red);font-size:14px;margin:8px 0 0}
+.exp{display:flex;gap:8px;align-items:center}.exp input{flex:1;width:auto}.exp button{flex:none}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:4px;overflow:hidden;flex:none}
+.lang button,.top .lang button{min-height:32px;padding:0 10px;text-decoration:none;border:0;border-radius:0;background:transparent;color:#fff;font-size:13px;font-weight:600}
+.lang button.on,.top .lang button.on{background:var(--lime);color:var(--dg)}
+.lgtop{align-self:flex-end;margin:-10px 0 24px}
+.angles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.ang{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px dashed var(--line);border-radius:4px;padding:6px 4px 8px;cursor:pointer;background:#fff;text-align:center;font-size:12.5px;font-weight:600;line-height:1.2}
+.ang svg{width:64px;height:64px}
+.ang img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.brief{border-left:5px solid var(--lime);background:#fbfdf4}
+.ang .prop{position:absolute;top:4px;right:4px;font-style:normal;font-size:10px;font-weight:700;background:var(--dg);color:var(--lime);padding:1px 5px;border-radius:3px}
+.ang.done{border:2px solid var(--mg);background:var(--okbg)}
+.ang input{position:absolute;opacity:0;width:1px;height:1px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rgrid figure{margin:0;font-size:14px;font-weight:500}.rgrid img,.rgrid .miss{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--grey);display:grid;place-items:center;color:var(--mut)}
+.rgrid figcaption{margin-top:3px}
+@media (prefers-reduced-motion:reduce){.track i{transition:none}.rec button.live{animation:none}}
+
+/* ---------- iOS look & feel (Apple Human Interface Guidelines), Kamux colours ---------- */
+:root{--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Barlow,system-ui,sans-serif;--bg:#f2f2f7;--fill:#e9e9eb;--sep:rgba(60,60,67,.18);--lab2:rgba(60,60,67,.6);--line:rgba(60,60,67,.18)}
+body{font-family:var(--sys);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-size:17px;line-height:1.35}
+button,input,textarea{font-family:var(--sys)!important}
+.top{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:10;border-bottom-width:3px}
+.top .in{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.wrap{padding:8px max(16px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom))}
+h1{font-family:var(--sys);font-style:normal;text-transform:none;font-weight:700;font-size:34px;letter-spacing:.2px;color:var(--ink);margin:10px 0 6px}
+h2{font-family:var(--sys);font-style:normal;text-transform:uppercase;font-weight:400;font-size:13px;letter-spacing:.1px;color:var(--lab2);margin:26px 0 7px 16px}
+.cap{font-family:var(--sys);font-style:normal;text-transform:none;font-weight:700;letter-spacing:0}
+.plate{font-family:var(--sys);font-style:normal;font-weight:700;font-size:28px;letter-spacing:.5px}
+.card{border:0;border-radius:12px;padding:14px 16px;margin:8px 0}
+.mut,.small.mut{color:var(--lab2)}
+label.f{color:var(--lab2);font-size:13px;text-transform:uppercase;letter-spacing:.1px}
+input[type=text],input[type=number],input[type=password],textarea{border:0;border-radius:10px;background:var(--bg);font-size:17px;padding:12px 14px}
+button{border:0;border-radius:10px;background:var(--fill);font-weight:600;font-size:17px;min-height:44px}
+.primary,.lime{border-radius:12px;min-height:50px;font-size:17px;font-weight:600;letter-spacing:0}
+.primary:active,.lime:active,button:active{opacity:.7}
+.chip{border-radius:16px;background:#fff;border:1px solid var(--sep);font-size:15px;min-height:34px;padding:0 14px;font-weight:500}
+.chip.on{background:var(--dg);color:#fff;border-color:var(--dg)}
+.pill{border-radius:6px;font-size:12px}
+.kv div{border-bottom:.5px solid var(--sep)}
+.row{border-top:.5px solid var(--sep)}
+/* segmented control for OK / Not OK / Can't check */
+.ans{background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.ans button{background:transparent;border:0;border-radius:7px;min-height:40px;font-size:15px;font-weight:500;color:var(--ink)}
+.ans .ok.on,.ans .nok.on,.ans .cant.on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);border:0;font-weight:600}
+.ans .ok.on{color:var(--mg)}.ans .nok.on{color:var(--red)}.ans .cant.on{color:var(--ora)}
+/* translucent sticky bar like an iOS navigation bar */
+.bar{top:var(--hh,60px);background:rgba(242,242,247,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin:0 -16px;padding:8px 16px}
+.track{height:4px;border-radius:2px}
+/* bottom toolbar */
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(249,249,249,.9);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.tbar .in{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.tbar span{flex:1;font-size:13px;color:var(--lab2)}
+.tbar button{flex:none;width:auto;padding:0 22px}
+.mic{bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px}
+/* sheet with grabber */
+.sheet .in{border-radius:14px 14px 0 0;border-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.sheet .in::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:-8px auto 12px}
+.draft{border-radius:10px;border-left:0;background:#f4f9e6}
+.risk{border-radius:12px;overflow:hidden;border-width:1.5px}
+.risk .lv h1{font-family:var(--sys);font-weight:800}
+.risk .nums b{font-family:var(--sys);font-style:normal;font-weight:700}
+.fnd .n{font-family:var(--sys);font-style:normal;font-weight:700}
+.ang{border-radius:12px;border:1px solid var(--sep)}
+.ang.done{border:2px solid var(--mg)}
+.rep{border-radius:12px;overflow:hidden;border:0}
+.toast{border-radius:10px;border-left:0}
+.photo{border-radius:10px}
+.brief{border-left:0;background:#f4f9e6}
+.lg{padding-top:calc(30px + env(safe-area-inset-top))}
+.lg .lime{border-radius:12px;letter-spacing:.04em}
+.uf input{font-size:17px!important}
+.lang{border-radius:8px}
+
+/* ---------- apple-design skill: response, materials, typography, accessibility ---------- */
+/* 1. Response: feedback on press, instant (pointer-down), not on release */
+button,.ang,.chip,.photo{transition:transform 100ms ease-out,background-color 120ms ease-out;touch-action:manipulation}
+button:active,.ang:active,.photo:active{transform:scale(.97);opacity:1}
+.primary:active,.lime:active{opacity:1;filter:brightness(.92)}
+.ans button:active{transform:scale(.95)}
+/* 15. Typography: size-specific tracking and leading */
+h1{letter-spacing:-.02em;line-height:1.08}
+.plate{letter-spacing:-.01em;line-height:1.05}
+.risk .lv h1{letter-spacing:-.02em}
+.small,h2,label.f,.pill{letter-spacing:.01em}
+.q p{font-weight:600;line-height:1.3;letter-spacing:-.005em}
+/* 12. Materials: scroll-edge effect instead of a hard divider; bright top edge on the toolbar */
+.bar{border-bottom:0}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;pointer-events:none;background:linear-gradient(rgba(242,242,247,.82),rgba(242,242,247,0))}
+.tbar{border-top:1px solid rgba(255,255,255,.7);box-shadow:0 -.5px 0 rgba(60,60,67,.18),0 -8px 24px rgba(0,0,0,.06)}
+.top{box-shadow:0 6px 20px rgba(0,40,20,.18)}
+/* sheet: dimming scrim + surface that slides from the bottom and can be dragged back down */
+.sheet{background:rgba(0,0,0,0);align-items:flex-end}
+.sheet .in{box-shadow:0 -10px 40px rgba(0,0,0,.18);will-change:transform;transform:translateY(100%)}
+.sheet .grab{touch-action:none;cursor:grab;margin:-18px -16px 0;padding:18px 16px 4px}
+.sheet .in::before{display:none}
+.sheet .grab::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:0 auto 12px}
+/* 14. Accessibility signals */
+@media (prefers-reduced-motion:reduce){button,.ang,.chip,.photo{transition:none}button:active,.ang:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.bar,.tbar{background:#f2f2f7;-webkit-backdrop-filter:none;backdrop-filter:none}.tbar{background:#f9f9f9}}
+@media (prefers-contrast:more){.card,.ang,.chip{border:1px solid #6b6b6b}.bar,.tbar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.mut,.small.mut,h2{color:#3c3c43}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="data:image/png;base64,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" alt="Kamux"><div class="who" id="who"></div></div></header>
+<div class="wrap">
+  <main id="app"></main>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<script src="pdf.js" defer></script>
+<script>
+{
+const LOGO=document.querySelector('.top img').src;
+const SECTIONS=['Documents','Exterior','Interior','Engine bay','Test drive'];
+const CAT={safety:'Safety',technical:'Technical',cosmetic:'Cosmetic',info:'Customer info'};
+const USERS=[
+ {id:'KMX-SP-0417',name:'Aleksi Virtanen',store:'Kamux Seinäjoki'},
+ {id:'KMX-SP-0233',name:'Emma Laine',store:'Kamux Tampere'}];
+const STD=[
+ {k:'history',sec:'Documents',t:'Is a service history available (book, invoices or digital record)?',how:'No history means more uncertainty. Note it for the offer.',cat:'info',cost:[0,0]},
+ {k:'keys',sec:'Documents',t:'Are there 2 working keys?',how:'Test both keys on the doors.',cat:'info',cost:[150,400]},
+ {k:'body',sec:'Exterior',t:'Is the bodywork free of dents, deep scratches and paint damage?',how:'Walk around the car once. Take a photo of each damaged panel.',cat:'cosmetic',cost:[200,900],photo:true},
+ {k:'windscreen',sec:'Exterior',t:'Is the windscreen free of chips and cracks?',how:'Look from inside and outside, especially in front of the driver.',cat:'safety',cost:[100,700]},
+ {k:'tyres',sec:'Exterior',t:'Do all 4 tyres have at least 3 mm tread and no visible damage?',how:'Use the tread gauge in the middle of the tyre. Photo of the worst tyre.',cat:'safety',cost:[200,700],photo:true},
+ {k:'rust',sec:'Exterior',t:'Are the sills and wheel arches free of rust bubbles or holes?',how:'Crouch down and look along the bottom edge of the doors.',cat:'technical',cost:[300,1500]},
+ {k:'lights',sec:'Interior',t:'After starting the engine, do all warning lights go out?',how:'Take a photo of the dashboard with the engine running.',cat:'technical',cost:[200,1500],photo:true},
+ {k:'ac',sec:'Interior',t:'Does the air conditioning blow cold within 2 minutes?',how:'Set to coldest, fan at medium.',cat:'technical',cost:[150,900]},
+ {k:'interior',sec:'Interior',t:'Are seats, steering wheel and headliner free of damage, burns and strong smells?',how:'Check the driver seat side bolster first. It wears fastest.',cat:'cosmetic',cost:[100,500]},
+ {k:'leak',sec:'Engine bay',t:'Is the ground under the car dry where it was parked?',how:'Look under the front after the car has stood for a few minutes.',cat:'technical',cost:[150,1200]},
+ {k:'straight',sec:'Test drive',t:'Does the car drive and brake straight, without pulling to one side?',how:'Brake firmly once from 50 km/h on a straight, empty road.',cat:'safety',cost:[150,600]},
+ {k:'noise',sec:'Test drive',t:'Is the drive free of unusual noises, vibrations or warning messages?',how:'Turn the radio off during the test drive.',cat:'technical',cost:[200,1500]}
+];
+const KM=[
+ {k:'clutch',min:100000,manual:true,sec:'Test drive',t:'Does the clutch work normally (no high bite point, no revs rising without the car speeding up)?',how:'Accelerate hard in 3rd gear from low speed.',cat:'technical',cost:[700,1400]},
+ {k:'suspension',min:150000,sec:'Test drive',t:'Over bumps at low speed, is the suspension free of knocks and creaks?',how:'Drive slowly over a speed bump or a rough patch.',cat:'technical',cost:[200,900]},
+ {k:'oil',min:200000,sec:'Engine bay',t:'Is the engine free of oily residue around the top and sides?',how:'Look with a torch. Take a photo if you see wet or dark oily patches.',cat:'technical',cost:[150,1200],photo:true}
+];
+/* issues: shown as questions (top by weight). more: other common problems passed on to the mechanic */
+const CARS=[
+ {plate:'ETS-625',vin:'WAUZZZ8V1GA015268',name:'Audi A3 Sportback e-tron',year:2015,engine:'1.4 TFSI e-tron, plug-in hybrid',power:'110 kW',gear:'S tronic automatic',drive:'FWD',manual:false,km:174000,key:'Audi 1.4 TFSI e-tron',
+  voice:'Ready came on with no hybrid warning. Charging starts fine. Pulls away with a slight judder. No warning lights. Small scratch on the rear bumper.',
+  issues:[
+  {k:'etron-sys',w:9,p:'Hybrid system / HV battery fault',sym:'Hybrid warning or very low electric range',sec:'Interior',t:'After start-up, does the car switch to ready without a hybrid system warning, and does it show an electric range?',how:'Start the car and check the instrument panel. Take a photo of the range display.',cat:'technical',cost:[800,4000],photo:true},
+  {k:'etron-charge',w:8,p:'Charging socket / charging cable fault',sym:'Charging does not start, flap or socket damaged',sec:'Exterior',t:'Does charging start when you plug in the charging cable, and is the charging socket undamaged?',how:'Plug in the cable at the showroom charger for one minute. Check that the charging light comes on.',cat:'technical',cost:[200,1200]},
+  {k:'stronic',w:7,p:'S tronic gearbox judder',sym:'Shudder or jerk when pulling away',sec:'Test drive',t:'Does the car pull away smoothly, without shuddering or jerking?',how:'Drive off gently 3 times, once in petrol mode if possible.',cat:'technical',cost:[800,2500]},
+  {k:'coolant',w:5,p:'Coolant pump / thermostat leak',sym:'Low coolant, pink crust near hoses',sec:'Engine bay',t:'Is the coolant at or above MIN, with no pink or white crust near the hoses?',how:'Check the coolant tank with a cold engine. Take a photo.',cat:'technical',cost:[250,700],photo:true}],
+  more:[{p:'Carbon deposits (direct injection)',sym:'Rough idle, misfires when cold',cost:[300,900]}],
+  obd:{codes:[],ready:[4,6]}},
+ {plate:'SRA-461',vin:'WVWZZZAUZFP579141',name:'Volkswagen Golf 1.4 TSI',year:2015,engine:'1.4 TSI, petrol',power:'103 kW',gear:'Not on registration document',manual:null,km:null,key:'VW 1.4 TSI (103 kW)',
+  insp:'19.10.2026, Seinäjoen Autokatsastus',status:'Taken off the road (sales stock)',
+  voice:'Coolant is fine. There is a rattle when lifting off the throttle. Engine runs smoothly at steady speed. Tyres are fine. Service book is present.',
+  issues:[
+  {k:'coolant',w:8,p:'Coolant leak (pump / thermostat housing)',sym:'Low coolant, pink or white crust',sec:'Engine bay',t:'Is the coolant at or above MIN, with no pink or white crust near the hoses?',how:'Check the coolant tank with a cold engine. Take a photo.',cat:'technical',cost:[250,700],photo:true},
+  {k:'wastegate',w:7,p:'Turbo wastegate rattle',sym:'Rattle when lifting off the throttle',sec:'Test drive',t:'When you lift off the accelerator at low speed, is the engine bay free of a metallic rattle?',how:'Accelerate gently to 40 km/h, then lift off. Listen with the window open.',cat:'technical',cost:[400,1500]},
+  {k:'act',w:6,p:'Cylinder deactivation (ACT) roughness',sym:'Shaking at steady low speed',sec:'Test drive',t:'Does the engine run smoothly at a steady 50–70 km/h, without shaking or juddering?',how:'Hold a steady speed on a flat road for 20 seconds.',cat:'technical',cost:[300,1200]},
+  {k:'belt',w:5,p:'Timing belt / water pump due',sym:'No belt change in service history',sec:'Documents',t:'Is there proof that the timing belt and water pump were replaced?',how:'Look for an invoice or a stamp in the service book. No proof means: treat as not done.',cat:'technical',cost:[500,900]}],
+  more:[{p:'Carbon deposits (direct injection)',sym:'Rough idle, misfires when cold',cost:[300,900]}],
+  obd:{codes:[['P0299','Turbocharger underboost','Turboahtimen alipaine (ahtopaine liian matala)',[300,1500]]],ready:[6,6]}},
+ {plate:'YNB-113',vin:'YSMVSEGE1PL157998',name:'Polestar 2',year:2023,engine:'Electric, 78 kWh battery',gear:'Automatic (EV)',manual:false,km:69000,key:'Polestar 2 78 kWh',
+  voice:'The screen comes on with no 12 volt warning. Charging starts. The screen froze once in the map. Front tyres have worn inner edges. No strange noises.',
+  issues:[
+  {k:'12v',w:9,p:'Weak 12 V battery',sym:'Car does not wake up, 12 V warning',sec:'Interior',t:'Does the car wake up and the centre screen start without a 12 V battery warning?',how:'Sit in, press the brake and wait 10 seconds. Take a photo of the screen.',cat:'technical',cost:[200,450],photo:true},
+  {k:'hv-ev',w:8,p:'HV battery / charging fault',sym:'Battery or charging warning, charging does not start',sec:'Exterior',t:'Is there no battery or charging warning, and does charging start when you plug in?',how:'Plug in at the showroom charger for one minute. Note the charge level shown.',cat:'technical',cost:[500,8000]},
+  {k:'sw',w:7,p:'Infotainment / software fault',sym:'Screen freezes or restarts, update error',sec:'Interior',t:'Does the centre screen respond normally, without freezing, restarting or an update error?',how:'Open the map, the camera and the settings menu once each.',cat:'info',cost:[0,300]},
+  {k:'tyre-inner',w:6,p:'Heavy tyre wear (EV weight)',sym:'Inner edges of tyres worn',sec:'Exterior',t:'Are the inner edges of the front tyres free of heavy wear?',how:'Turn the steering fully and look at the inner edge of both front tyres. Take a photo.',cat:'safety',cost:[400,1000],photo:true},
+  {k:'brakes-ev',w:5,p:'Brake disc corrosion (regen braking)',sym:'Grinding or pulsing when braking',sec:'Test drive',t:'Do the brakes feel even, with no grinding or pulsing?',how:'EVs brake mostly with the motor, so the discs often rust. Brake firmly twice from 50 km/h.',cat:'safety',cost:[300,800]}],
+  more:[{p:'HV battery state of health',sym:'Range lower than expected for the charge level',cost:[0,8000]}],
+  obd:{codes:[],ready:null}}
+];
+/* Demo "AI": keyword rules per checklist item. Specific rules first; generic ones only if nothing specific matched in that sentence. */
+const R=(k,a,re,g)=>({k:[].concat(k),a,re,g});
+const RULES=[
+ R('belt','nok',/no proof|not (been )?(replaced|changed|done)/i),R('belt','ok',/belt (was |has been )?(replaced|changed|done)/i),
+ R('tyre-inner','nok',/inner edges?.*worn|worn inner edges?/i),R('tyre-inner','ok',/inner edges? (are )?(fine|ok|good)/i),
+ R(['dsg-pull','stronic'],'nok',/shudder|judder|jerk/i),R(['dsg-pull','stronic'],'ok',/pulls? away smooth/i),
+ R('wastegate','nok',/rattle (when|on) (lift|lifting)|wastegate/i),R('act','nok',/(shak|judder)\w* at (steady|constant)/i),R('act','ok',/runs smooth/i),
+ R(['etron-charge','hv-ev'],'nok',/(charging|charge) (does not|doesn't|didn't) start|(battery|charging) (warning|error|fault)/i),R(['etron-charge','hv-ev'],'ok',/charging (starts|started|works)/i),
+ R('12v','ok',/screen (starts|comes on)|wakes up/i),R('12v','nok',/12 ?v(olt)? (warning|battery)|(does not|doesn't) wake/i),
+ R('sw','nok',/(screen|display) (froze|freez|restart|crash)|update error/i),R('sw','ok',/screen (works|is fine|responds)/i),
+ R('dsg-shift','ok',/(gear ?changes?|shifts?|gearbox) (are |is )?(smooth|fine|ok)/i),R('dsg-shift','nok',/(gear ?changes?|gearbox).*(clunk|delay|slow|harsh|rough)/i),
+ R('coolant','nok',/coolant (is )?(low|below)|crust/i),R('coolant','ok',/coolant (is )?(ok|fine|full)/i),
+ R(['ready','etron-sys'],'ok',/ready (appears|appeared|came on|is on)|no hybrid (warning|error)/i),R(['ready','etron-sys'],'nok',/hybrid (system )?(warning|error|fault)/i),
+ R(['brakes-hyb','brakes-ev','noise'],'nok',/vibrat\w* (when|while) brak|grind|brakes? (pulse|pulsing)/i),R(['brakes-hyb','brakes-ev'],'ok',/brakes? (feel |are )?(fine|good|even)/i),
+ R('hv-vent','ok',/vent (is )?clean/i),R('hv-vent','nok',/vent.*(dust|blocked|dirty|hair)/i),
+ R('dpf','ok',/no dpf/i),R('dpf','nok',/dpf|particulate|no power|lack of power|sluggish|weak/i),
+ R('dmf','nok',/rattle (at|in|when) idl|idle rattle/i),
+ R('clutch','nok',/clutch (slips|slipping|bites high)/i),R('clutch','ok',/clutch (is |feels )?(fine|ok|good)/i),
+ R('suspension','nok',/(knock|creak|clunk)\w* over bumps|suspension (noise|knock)/i),R('suspension','ok',/suspension (is )?(fine|quiet|ok)/i),
+ R('oil','nok',/oil (leak|residue)|oily/i),
+ R('lights','ok',/no (warning )?lights|lights? (went|go) out/i),R('lights','nok',/(warning|engine|check) light/i),
+ R('straight','nok',/pull\w*( a (bit|little))? to the (left|right)/i),R('straight','ok',/(drives?|brakes?) straight/i),
+ R('history','nok',/no service (book|history)/i),R('history','ok',/service (book|history)/i),
+ R('keys','ok',/(two|2|both) keys/i),R('keys','nok',/(only )?(one|1) key/i),
+ R('body','ok',/no (dents|scratches|damage)/i),R('body','nok',/dent|scratch|body ?damage/i),
+ R('windscreen','ok',/no (chips?|cracks?)|windscreen (is )?(fine|ok|good)/i),R('windscreen','nok',/chip|crack/i),
+ R('tyres','ok',/tyres? (are |is )?(fine|good|ok)|(good|enough) tread/i),R('tyres','nok',/tyres? (are )?(worn|bald)|low tread|tyre damage/i),
+ R('rust','ok',/no rust/i),R('rust','nok',/rust/i),
+ R('ac','nok',/(ac|air ?con\w*|aircon) (not|doesn't|does not|isn't)|blows warm/i),R('ac','ok',/(ac|air ?con\w*|aircon) (blows cold|works|is (fine|cold))/i),
+ R('interior','ok',/interior (is )?(clean|fine|good)/i),R('interior','nok',/(seat|steering wheel|headliner)\w* (is |are )?(worn|damaged|torn)|smell|burn/i),
+ R('leak','ok',/no (leaks?|drips?)|ground (is )?dry/i),R('leak','nok',/leak|drip/i),
+ R('noise','ok',/no (strange |unusual |weird )?(noises?|vibrations?)/i,1),R('noise','nok',/(strange|weird|unusual|loud) (noise|sound)|rattl|knock|clunk|vibrat/i,1)
+];
+/* ---------- LANGUAGE ---------- */
+const I18N={
+en:{employee_id:'Employee ID',password:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'SIGN IN',demo_only:'Demo only, do not use a real password.',fill_demo:'Fill in demo account',
+ err_id:'Employee ID not found. Demo: KMX-SP-0417 or KMX-SP-0233.',err_pw:'Enter your password.',forgot_msg:'Ask your showroom manager to reset your password.',sign_out:'Sign out',
+ new_checkin:'New trade-in check-in',plate_or_vin:'Licence plate or VIN',search:'Search',plate_ph:'ETS-625 or 17-character VIN',demo_hint:'Demo: tap a plate, or search a VIN such as YSMVSEGE1PL157998.',
+ vin:'VIN',year:'Year',engine:'Engine',gearbox:'Gearbox',power:'Power',drive:'Drive',insp:'Last inspection',status:'Status',km_missing:'Mileage is not on the registration document. Enter the odometer reading to start.',mileage:'Mileage',mileage_confirm:'Mileage (confirm)',will_contain:'This check-in will contain:',n_std:'standard',n_model:'model-specific',n_km:'mileage',n_photo:'photos',start:'Start check-in',
+ err_vin_ioq:'A VIN never contains the letters I, O or Q. Check the number.',err_vin_nf:'VIN not found. The demo only knows the 3 example cars.',err_vin_len:'A VIN has 17 characters. You entered {n}.',err_plate:'Plate not found. The demo only knows the 3 example cars.',
+ tag_std:'Standard',tag_model:'Known issue',tag_km:'Mileage check',photo:'Photo',answered:'{d} of {n} answered',drafts:'{n} voice drafts to review',sorted:'Model checks sorted by risk',
+ ok:'OK',nok:'Not OK',cant:"Can't check",note_ph:'What did you see? (optional)',add_photo:'Add photo',add_photo_req:'Add photo (required)',photo_added:'Photo added · tap to replace',finish:'Finish check-in',back_vehicle:'Back to vehicle',
+ vdraft:'Voice draft: {a} · needs your confirmation',confirm:'Confirm',dismiss:'Dismiss',voice_note:'Voice note',close:'Close',voice_safe:'Speak only when parked or when it is safe. The note becomes a draft that you confirm item by item.',
+ tap_record:'Tap to record',listening:'Listening… tap to stop',transcript:'Transcript (you can also type or edit)',use_example:'Use example note for this car',make_draft:'Make checklist draft',draft_n:'Draft ({n} items)',nothing:'Nothing in this note matched a checklist item.',
+ reported:'Reported ≠ verified. Items you did not mention stay open.',add_drafts:'Add as drafts to the checklist',voice_en_only:'',
+ risk_green:'Low risk',risk_orange:'Medium risk',risk_red:'High risk',act_green:'OK to price. No extra checks needed.',act_orange:'Price with a deduction. Mechanic check recommended.',act_red:'Mechanic check before making an offer.',
+ td_title:'Before the test drive: know what to look for',td_hint:'Known problems for this car that you can only notice while driving. Read them first, then drive.',
+ why_obd:'OBD readiness incomplete: fault codes may have been cleared recently',reason:'Reason',reason_pick:'Why can it not be checked?',reason_other_ph:'e.g. Too cold outside to test the air conditioning',
+ r_weather:'Weather / too cold',r_access:'No access (locked or blocked)',r_start:'Car does not start / flat battery',r_safety:'Not safe to test',r_tool:'Tool or equipment missing',r_time:'No time / customer waiting',r_ramps:'No car ramps at this showroom',r_none:'No reason given',r_other:'Other',r_noscan:'OBD scan not done',
+ who:'Who checks',who_sp:'Salesperson',who_mech:'Mechanic',in_checkin:'In check-in',
+ proposal:'Proposal',under_note:'Proposal: drive the car onto car ramps and photograph the underside (rust, leaks, damage). Car ramps cost far less than a lift and fit in any showroom.',
+ obd:'OBD scan',obd_hint:'Plug the Bluetooth OBD dongle into the port under the steering wheel, switch the ignition on and connect.',obd_btn:'Connect OBD dongle (demo)',obd_busy:'Reading fault codes…',obd_done:'Scan complete',
+ obd_codes:'Stored fault codes',obd_none:'No stored fault codes',obd_ready:'Readiness monitors',obd_ready_warn:'Not all monitors are complete. Fault codes may have been cleared recently.',obd_ev:'Generic OBD gives little data on this EV. Battery health needs the manufacturer tool.',obd_demo:'Demo data. In the real app the dongle sends the real codes.',obd_code:'Code',obd_desc:'Description',obd_find:'OBD fault code',obd_src:'OBD scan',obd_rescan:'Scan again',
+ why_none:'No findings that need follow-up.',why_safety:'{n} safety finding',why_plus:' + estimated repair cost above €2,000',why_cost:'Estimated repair cost above €2,000',why_model:'Known issue for this model not checked',why_tech:'Technical finding or repair cost of €500 or more',
+ next_action:'Next action:',est_cost:'Estimated repair cost',checked:'Checked',findings:'Findings',no_findings:'No findings.',total:'Total estimated repair cost',not_checked:'Not checked',voice_not_conf:'Voice draft not confirmed',
+ always_nc:'Always not checked in this flow: underside of the car, fault codes (OBD).',missing_photos:'Missing photos',saved_overview:'Saved to the shared vehicle overview (demo). Workshop and transport can now see these findings.',
+ view_report:'View technical report',export:'Export report as PDF',export_short:'Export as PDF',send:'Send to vehicle overview',back_q:'Back to questions',new:'New check-in',back_result:'Back to result',
+ making:'Making the PDF…',pdf_saved:'PDF saved: ',pdf_dl:'PDF downloaded: ',pdf_cancel:'Export cancelled.',pdf_busy:'A save is already open. Try again in a moment.',pdf_host:'This app cannot save files. Open the demo in a browser to export.',pdf_na:'PDF export is not available in this view.',pdf_load:'PDF tools could not load. Check the internet connection and try again.',
+ rep_title:'Technical inspection report',trade_in:'Trade-in check-in',no:'No.',inspected_by:'Inspected by',salesperson:'Salesperson',showroom:'Showroom',signed_in:'Signed in',emp_account:'Employee account',checkin_time:'Check-in time',
+ common:'Common problems',common_note:'From the defect database for this model and engine. Problems a salesperson can check were added to the check-in as questions; the rest are passed on to the mechanic.',problem:'Problem',notices:'What the salesperson notices',typ_cost:'Typical cost',result:'Check-in result',
+ for_mech:'FOR MECHANIC',not_in:'Not in check-in',checklist:'Checklist',section:'Section',check:'Check',result_s:'Result',note:'Note',legend:'* Known issue for this engine (defect database)    ** Added because of mileage',
+ voice_notes:'Voice notes',mapped:'Mapped to:',confirmed_by:'{a} of {b} drafts confirmed by {n}.',mech_check:'Mechanic check',disclaimer:'Findings are observations by the salesperson, not a mechanical diagnosis. Anything not checked is never marked as OK.',
+ signoff:'Sign-off',mech_review:'Mechanic review',signed_dig:'Signed digitally via employee account',name:'Name',date:'Date',underside:'Underside of the car',obd:'Fault codes (OBD)',
+ student:'Student concept by BIPKamux-2 (SEAMK BIP 2026)  ·  Example data  ·  Not an official Kamux document',page:'Page',real_pdf:'In the real app this PDF is also saved in the vehicle overview automatically.',
+ cost_note:'Cost ranges are example values. In the real tool they come from Kamux workshop price data.',voice_conf:'voice note, confirmed',photo_src:'photo',known_src:'Known issue',type:'Type',origin:'Origin',est:'Est. cost',finding:'Finding',
+ res_ok:'OK',res_nok:'NOT OK',res_cant:'NOT CHECKED',photos:'Standard photos',photos_hint:'Stand at the marked position and take the photo. Tap a tile to open the camera.',photos_n:'{d} of {n} photos',photos_placeholder:'Photo angles are a placeholder. The final list follows.',
+ missing_angle:'missing',other_photos:'Other photos',photos_missing_why:'Standard photos missing',
+ foot:"Student concept by BIPKamux-2 (SEAMK BIP 2026). Example data, not an official Kamux tool. In the real tool, vehicle data come from the plate lookup and the model questions from Kamux's own defect database.",
+ min:'min',s:'s',SAFETY:'Safety',TECHNICAL:'Technical',COSMETIC:'Cosmetic',INFO:'Customer info',Documents:'Documents',Exterior:'Exterior',Interior:'Interior','Engine bay':'Engine bay','Test drive':'Test drive',Photos:'Photos'},
+fi:{employee_id:'Työntekijätunnus',password:'Salasana',remember:'Muista minut',forgot:'Unohtuiko salasana?',signin:'KIRJAUDU',demo_only:'Vain demo, älä käytä oikeaa salasanaa.',fill_demo:'Täytä demotili',
+ err_id:'Työntekijätunnusta ei löytynyt. Demo: KMX-SP-0417 tai KMX-SP-0233.',err_pw:'Anna salasana.',forgot_msg:'Pyydä myymäläpäällikköä nollaamaan salasanasi.',sign_out:'Kirjaudu ulos',
+ new_checkin:'Uusi vaihtoautotarkastus',plate_or_vin:'Rekisterinumero tai VIN',search:'Hae',plate_ph:'ETS-625 tai 17-merkkinen VIN',demo_hint:'Demo: valitse rekisterinumero tai hae VIN, esim. YSMVSEGE1PL157998.',
+ vin:'VIN',year:'Vuosimalli',engine:'Moottori',gearbox:'Vaihteisto',power:'Teho',drive:'Vetotapa',insp:'Viimeisin katsastus',status:'Tila',km_missing:'Mittarilukema ei näy rekisteröintitodistuksessa. Syötä mittarilukema aloittaaksesi.',mileage:'Mittarilukema',mileage_confirm:'Mittarilukema (vahvista)',will_contain:'Tarkastus sisältää:',n_std:'vakio',n_model:'mallikohtaista',n_km:'mittarilukeman mukaan',n_photo:'kuvaa',start:'Aloita tarkastus',
+ err_vin_ioq:'VIN ei koskaan sisällä kirjaimia I, O tai Q. Tarkista numero.',err_vin_nf:'VIN-numeroa ei löytynyt. Demo tuntee vain 3 esimerkkiautoa.',err_vin_len:'VIN-numerossa on 17 merkkiä. Annoit {n}.',err_plate:'Rekisterinumeroa ei löytynyt. Demo tuntee vain 3 esimerkkiautoa.',
+ tag_std:'Vakio',tag_model:'Tunnettu vika',tag_km:'Mittarilukematarkastus',photo:'Kuva',answered:'{d}/{n} vastattu',drafts:'{n} puheluonnosta tarkistettavana',sorted:'Mallikohtaiset riskijärjestyksessä',
+ ok:'OK',nok:'Ei OK',cant:'Ei voi tarkastaa',note_ph:'Mitä havaitsit? (valinnainen)',add_photo:'Lisää kuva',add_photo_req:'Lisää kuva (pakollinen)',photo_added:'Kuva lisätty · vaihda napauttamalla',finish:'Päätä tarkastus',back_vehicle:'Takaisin autoon',
+ vdraft:'Puheluonnos: {a} · vahvista',confirm:'Vahvista',dismiss:'Hylkää',voice_note:'Ääniviesti',close:'Sulje',voice_safe:'Puhu vain, kun auto on pysäköity tai se on turvallista. Viestistä tulee luonnos, jonka vahvistat kohta kohdalta.',
+ tap_record:'Napauta aloittaaksesi',listening:'Kuunnellaan… napauta lopettaaksesi',transcript:'Teksti (voit myös kirjoittaa tai muokata)',use_example:'Käytä tämän auton esimerkkiviestiä',make_draft:'Luo tarkastusluonnos',draft_n:'Luonnos ({n} kohtaa)',nothing:'Viestistä ei löytynyt tarkastuskohtia.',
+ reported:'Ilmoitettu ≠ varmistettu. Mainitsemattomat kohdat jäävät avoimiksi.',add_drafts:'Lisää luonnoksina tarkastuslistaan',voice_en_only:'Puheentunnistus toimii tässä demossa vain englanniksi.',
+ risk_green:'Matala riski',risk_orange:'Kohtalainen riski',risk_red:'Korkea riski',act_green:'Voidaan hinnoitella. Lisätarkastuksia ei tarvita.',act_orange:'Hinnoittele vähennyksellä. Mekaanikon tarkastus suositeltava.',act_red:'Mekaanikon tarkastus ennen tarjousta.',
+ td_title:'Ennen koeajoa: tiedä mitä seurata',td_hint:'Tämän auton tunnetut viat, jotka huomaa vain ajaessa. Lue ne ensin, aja sitten.',
+ why_obd:'OBD-valmiustestit kesken: vikakoodit on ehkä hiljattain tyhjennetty',reason:'Syy',reason_pick:'Miksi tätä ei voi tarkastaa?',reason_other_ph:'esim. Liian kylmä testata ilmastointia',
+ r_weather:'Sää / liian kylmä',r_access:'Ei pääsyä (lukittu tai estetty)',r_start:'Auto ei käynnisty / akku tyhjä',r_safety:'Ei turvallista testata',r_tool:'Työkalu tai laite puuttuu',r_time:'Ei aikaa / asiakas odottaa',r_ramps:'Myymälässä ei ole ajoramppeja',r_none:'Syytä ei annettu',r_other:'Muu',r_noscan:'OBD-lukua ei tehty',
+ who:'Kuka tarkastaa',who_sp:'Myyjä',who_mech:'Mekaanikko',in_checkin:'Tarkastuksessa',
+ proposal:'Ehdotus',under_note:'Ehdotus: aja auto ajorampeille ja kuvaa pohja (ruoste, vuodot, vauriot). Ajorampit maksavat paljon vähemmän kuin nosturi ja sopivat jokaiseen myymälään.',
+ obd:'OBD-luku',obd_hint:'Kytke Bluetooth-OBD-lukija ohjauspyörän alla olevaan liitäntään, kytke virta päälle ja yhdistä.',obd_btn:'Yhdistä OBD-lukija (demo)',obd_busy:'Luetaan vikakoodeja…',obd_done:'Luku valmis',
+ obd_codes:'Tallennetut vikakoodit',obd_none:'Ei tallennettuja vikakoodeja',obd_ready:'Valmiustestit',obd_ready_warn:'Kaikki testit eivät ole valmiita. Vikakoodit on ehkä hiljattain tyhjennetty.',obd_ev:'Yleinen OBD antaa tästä sähköautosta vähän tietoa. Akun kunto vaatii valmistajan työkalun.',obd_demo:'Demodata. Oikeassa sovelluksessa lukija lähettää todelliset koodit.',obd_code:'Koodi',obd_desc:'Kuvaus',obd_find:'OBD-vikakoodi',obd_src:'OBD-luku',obd_rescan:'Lue uudelleen',
+ why_none:'Ei jatkotoimia vaativia havaintoja.',why_safety:'{n} turvallisuushavainto',why_plus:' + arvioidut korjauskulut yli 2 000 €',why_cost:'Arvioidut korjauskulut yli 2 000 €',why_model:'Mallin tunnettua vikaa ei tarkastettu',why_tech:'Tekninen havainto tai korjauskulut vähintään 500 €',
+ next_action:'Seuraava toimenpide:',est_cost:'Arvioidut korjauskulut',checked:'Tarkastettu',findings:'Havainnot',no_findings:'Ei havaintoja.',total:'Arvioidut korjauskulut yhteensä',not_checked:'Ei tarkastettu',voice_not_conf:'Puheluonnosta ei vahvistettu',
+ always_nc:'Ei koskaan tarkastettu tässä prosessissa: auton pohja, vikakoodit (OBD).',missing_photos:'Puuttuvat kuvat',saved_overview:'Tallennettu yhteiseen ajoneuvonäkymään (demo). Korjaamo ja kuljetus näkevät nyt havainnot.',
+ view_report:'Näytä tekninen raportti',export:'Vie raportti PDF-muodossa',export_short:'Vie PDF:nä',send:'Lähetä ajoneuvonäkymään',back_q:'Takaisin kysymyksiin',new:'Uusi tarkastus',back_result:'Takaisin tulokseen',
+ making:'Luodaan PDF…',pdf_saved:'PDF tallennettu: ',pdf_dl:'PDF ladattu: ',pdf_cancel:'Vienti peruttu.',pdf_busy:'Tallennus on jo auki. Yritä hetken päästä uudelleen.',pdf_host:'Tämä sovellus ei voi tallentaa tiedostoja. Avaa demo selaimessa.',pdf_na:'PDF-vienti ei ole käytettävissä tässä näkymässä.',pdf_load:'PDF-työkaluja ei voitu ladata. Tarkista internetyhteys ja yritä uudelleen.',
+ rep_title:'Tekninen tarkastusraportti',trade_in:'Vaihtoautotarkastus',no:'Nro',inspected_by:'Tarkastaja',salesperson:'Myyjä',showroom:'Myymälä',signed_in:'Kirjautunut',emp_account:'Työntekijätili',checkin_time:'Tarkastuksen kesto',
+ common:'Yleiset viat',common_note:'Mallin ja moottorin vikatietokannasta. Viat, jotka myyjä voi tarkastaa, lisättiin tarkastukseen kysymyksinä; muut välitetään mekaanikolle.',problem:'Vika',notices:'Mitä myyjä huomaa',typ_cost:'Tyypillinen hinta',result:'Tarkastuksen tulos',
+ for_mech:'MEKAANIKOLLE',not_in:'Ei tarkastuksessa',checklist:'Tarkastuslista',section:'Osio',check:'Tarkastus',result_s:'Tulos',note:'Huomio',legend:'* Moottorin tunnettu vika (vikatietokanta)    ** Lisätty mittarilukeman vuoksi',
+ voice_notes:'Ääniviestit',mapped:'Liitetty:',confirmed_by:'{n} vahvisti {a}/{b} luonnosta.',mech_check:'Mekaanikon tarkastus',disclaimer:'Havainnot ovat myyjän tekemiä, eivät mekaaninen diagnoosi. Tarkastamatonta kohtaa ei koskaan merkitä OK:ksi.',
+ signoff:'Allekirjoitus',mech_review:'Mekaanikon tarkastus',signed_dig:'Allekirjoitettu sähköisesti työntekijätilillä',name:'Nimi',date:'Päivämäärä',underside:'Auton pohja',obd:'Vikakoodit (OBD)',
+ student:'BIPKamux-2:n opiskelijakonsepti (SEAMK BIP 2026)  ·  Esimerkkidata  ·  Ei virallinen Kamux-asiakirja',page:'Sivu',real_pdf:'Oikeassa sovelluksessa PDF tallennetaan myös automaattisesti ajoneuvonäkymään.',
+ cost_note:'Hintahaarukat ovat esimerkkiarvoja. Oikeassa työkalussa ne tulevat Kamuxin korjaamohinnoista.',voice_conf:'ääniviesti, vahvistettu',photo_src:'kuva',known_src:'Tunnettu vika',type:'Tyyppi',origin:'Lähde',est:'Arvio',finding:'Havainto',
+ res_ok:'OK',res_nok:'EI OK',res_cant:'EI TARKASTETTU',photos:'Vakiokuvat',photos_hint:'Seiso merkityssä kohdassa ja ota kuva. Avaa kamera napauttamalla ruutua.',photos_n:'{d}/{n} kuvaa',photos_placeholder:'Kuvakulmat ovat alustavia. Lopullinen lista tulee myöhemmin.',
+ missing_angle:'puuttuu',other_photos:'Muut kuvat',photos_missing_why:'Vakiokuvia puuttuu',
+ foot:'BIPKamux-2:n opiskelijakonsepti (SEAMK BIP 2026). Esimerkkidata, ei virallinen Kamux-työkalu. Oikeassa työkalussa ajoneuvotiedot tulevat rekisterihausta ja mallikohtaiset kysymykset Kamuxin omasta vikatietokannasta.',
+ min:'min',s:'s',SAFETY:'Turvallisuus',TECHNICAL:'Tekninen',COSMETIC:'Kosmeettinen',INFO:'Asiakastieto',Documents:'Asiakirjat',Exterior:'Ulkopuoli',Interior:'Sisätilat','Engine bay':'Moottoritila','Test drive':'Koeajo',Photos:'Kuvat'}};
+const FIQ={
+ history:{t:'Onko huoltohistoria saatavilla (huoltokirja, laskut tai digitaalinen huoltohistoria)?',how:'Puuttuva historia tarkoittaa enemmän epävarmuutta. Huomioi se tarjouksessa.',ft:'Ei huoltohistoriaa',lbl:'Huoltohistoria'},
+ keys:{t:'Onko kaksi toimivaa avainta?',how:'Kokeile molempia avaimia oviin.',ft:'Vain yksi toimiva avain',lbl:'Avaimet'},
+ body:{t:'Onko kori ilman lommoja, syviä naarmuja ja maalivaurioita?',how:'Kävele kerran auton ympäri. Kuvaa jokainen vaurioitunut paneeli.',ft:'Korivaurio',lbl:'Kori'},
+ windscreen:{t:'Onko tuulilasi ilman kiveniskuja ja halkeamia?',how:'Katso sisältä ja ulkoa, erityisesti kuljettajan edestä.',ft:'Kiveniskuma tai halkeama tuulilasissa',lbl:'Tuulilasi'},
+ tyres:{t:'Onko kaikissa 4 renkaassa vähintään 3 mm urasyvyys eikä näkyviä vaurioita?',how:'Mittaa urasyvyysmittarilla renkaan keskeltä. Kuvaa huonoin rengas.',ft:'Renkaat kuluneet tai vaurioituneet',lbl:'Renkaat'},
+ rust:{t:'Ovatko kynnykset ja pyöränkaaret ilman ruostekuplia tai reikiä?',how:'Kyykisty ja katso ovien alareunaa pitkin.',ft:'Ruostetta kynnyksissä tai pyöränkaarissa',lbl:'Ruoste'},
+ lights:{t:'Sammuvatko kaikki varoitusvalot moottorin käynnistyksen jälkeen?',how:'Kuvaa mittaristo moottorin käydessä.',ft:'Varoitusvalo palaa',lbl:'Varoitusvalot'},
+ ac:{t:'Puhaltaako ilmastointi kylmää 2 minuutin kuluessa?',how:'Säädä kylmimmälle, puhallin keskiteholle.',ft:'Ilmastointi ei viilennä',lbl:'Ilmastointi'},
+ interior:{t:'Ovatko istuimet, ohjauspyörä ja kattoverhoilu ehjiä ilman palojälkiä ja voimakkaita hajuja?',how:'Tarkista ensin kuljettajan istuimen sivutuki. Se kuluu nopeimmin.',ft:'Sisätilan vaurio tai haju',lbl:'Sisätilat'},
+ leak:{t:'Onko maa auton alla kuiva siinä, missä auto on seissyt?',how:'Katso auton etuosan alle, kun auto on seissyt muutaman minuutin.',ft:'Nestevuoto auton alla',lbl:'Vuodot'},
+ straight:{t:'Kulkeeko ja jarruttaako auto suoraan vetämättä sivulle?',how:'Jarruta kerran voimakkaasti 50 km/h nopeudesta suoralla, tyhjällä tiellä.',ft:'Vetää sivulle',lbl:'Suuntavakaus'},
+ noise:{t:'Onko ajo ilman epätavallisia ääniä, tärinää tai varoitusilmoituksia?',how:'Sammuta radio koeajon ajaksi.',ft:'Epätavallinen ääni tai tärinä',lbl:'Äänet'},
+ clutch:{t:'Toimiiko kytkin normaalisti (ei korkeaa tartuntakohtaa, kierrokset eivät nouse ilman että auto kiihtyy)?',how:'Kiihdytä voimakkaasti 3. vaihteella alhaisesta nopeudesta.',ft:'Kytkin luistaa tai kulunut',lbl:'Kytkin'},
+ suspension:{t:'Onko jousitus hiljainen hidasteiden yli ajettaessa, ilman kolinaa ja narinaa?',how:'Aja hitaasti hidasteen tai epätasaisen kohdan yli.',ft:'Jousitus kolisee',lbl:'Jousitus'},
+ oil:{t:'Onko moottori ilman öljyjäämiä ylä- ja sivuosissa?',how:'Katso taskulampulla. Ota kuva, jos näet märkiä tai tummia öljyisiä kohtia.',ft:'Öljyjäämiä moottorissa',lbl:'Öljyjäämät'},
+ 'dsg-pull':{t:'Lähteekö auto liikkeelle tasaisesti, ilman tärinää tai nykimistä?',how:'Lähde liikkeelle rauhallisesti 3 kertaa, kerran ylämäkeen tai peruuttaen.',p:'DSG-kytkimen tärinä',sym:'Tärinää tai nykimistä liikkeelle lähdettäessä'},
+ 'dsg-shift':{t:'Ovatko vaihteenvaihdot 1.–3. vaihteelle tasaisia, ilman kolahdusta tai viivettä?',how:'Kiihdytä rauhallisesti kolmen ensimmäisen vaihteen läpi.',p:'DSG-mekatroniikkayksikkö',sym:'Kolahduksia tai viivettä vaihteiden välillä'},
+ coolant:{t:'Onko jäähdytysnestettä vähintään MIN-merkkiin asti, eikä letkujen lähellä ole vaaleanpunaista tai valkoista kerrostumaa?',how:'Tarkista paisuntasäiliö moottorin ollessa kylmä. Ota kuva.',p:'Jäähdytysnestevuoto (pumppu / termostaatin kotelo)',sym:'Vähän jäähdytysnestettä, vaaleanpunaista tai valkoista kerrostumaa'},
+ ready:{t:'Tuleeko READY-merkkivalo käynnistyksen jälkeen ilman hybridijärjestelmän varoitusta?',how:'Paina käynnistyspainiketta jalka jarrulla. Odota 10 sekuntia.',p:'Hybridiakun / -järjestelmän vika',sym:'Hybridivaroitus, ei READY-tilaa'},
+ 'brakes-hyb':{t:'Tuntuvatko jarrut tasaisilta, ilman hankausta tai sykkimistä?',how:'Hybridit käyttävät takajarruja vähän, joten levyt ruostuvat usein. Jarruta voimakkaasti kahdesti 50 km/h nopeudesta.',p:'Ruostuneet takajarrulevyt',sym:'Hankausta tai sykkimistä jarrutettaessa'},
+ 'hv-vent':{t:'Onko takaistuimen vieressä oleva akun ilmanottoaukko puhdas pölystä ja eläinten karvoista?',how:'Katso pientä säleikköä takaistuimen vieressä. Ota kuva.',p:'Akun jäähdytysaukko tukossa',sym:'Pölyä tai karvoja ilmanottoaukossa'},
+ belt:{t:'Onko todiste siitä, että jakohihna ja vesipumppu on vaihdettu?',how:'Etsi lasku tai merkintä huoltokirjasta. Jos todistetta ei ole, käsittele vaihtamattomana.',p:'Jakohihna / vesipumppu erääntynyt',sym:'Ei todistetta vaihdosta'},
+ dpf:{t:'Onko auto ilman hiukkassuodattimen (DPF) varoitusta ja vetääkö se normaalisti kiihdytettäessä?',how:'Kiihdytä kerran täysillä 60 → 100 km/h.',p:'Hiukkassuodattimen (DPF) tukkeutuminen',sym:'DPF-varoitus, tehon puute'},
+ 'etron-sys':{t:'Siirtyykö auto käynnistyksen jälkeen ajovalmiiksi ilman hybridijärjestelmän varoitusta, ja näkyykö sähköinen toimintamatka?',how:'Käynnistä auto ja tarkista mittaristo. Kuvaa toimintamatkanäyttö.',p:'Hybridijärjestelmän / ajoakun vika',sym:'Hybridivaroitus tai hyvin lyhyt sähköinen toimintamatka'},
+ 'etron-charge':{t:'Alkaako lataus, kun latauskaapeli kytketään, ja onko latauspistoke ehjä?',how:'Kytke kaapeli myymälän laturiin minuutiksi. Tarkista, että latauksen merkkivalo syttyy.',p:'Latauspistokkeen / latauskaapelin vika',sym:'Lataus ei ala, luukku tai pistoke vaurioitunut'},
+ stronic:{t:'Lähteekö auto liikkeelle tasaisesti, ilman tärinää tai nykimistä?',how:'Lähde liikkeelle rauhallisesti 3 kertaa, kerran bensiinitilassa jos mahdollista.',p:'S tronic -vaihteiston tärinä',sym:'Tärinää tai nykimistä liikkeelle lähdettäessä'},
+ wastegate:{t:'Onko moottoritila ilman metallista räminää, kun nostat kaasun alhaisessa nopeudessa?',how:'Kiihdytä rauhallisesti 40 km/h:iin ja nosta kaasu. Kuuntele ikkuna auki.',p:'Turbon hukkaportin räminä',sym:'Rämisevä ääni kaasua nostettaessa'},
+ act:{t:'Käykö moottori tasaisesti 50–70 km/h vakionopeudessa, ilman tärinää tai nykimistä?',how:'Pidä tasainen nopeus tasaisella tiellä 20 sekuntia.',p:'Sylinterien poiskytkennän (ACT) epätasaisuus',sym:'Tärinää tasaisessa matalassa nopeudessa'},
+ 'tyre-inner':{t:'Ovatko eturenkaiden sisäreunat ilman voimakasta kulumista?',how:'Käännä ohjaus ääriasentoon ja katso molempien eturenkaiden sisäreunaa. Ota kuva.',p:'Renkaiden nopea kuluminen (sähköauton paino)',sym:'Renkaiden sisäreunat kuluneet'},
+ 'brakes-ev':{t:'Tuntuvatko jarrut tasaisilta, ilman hankausta tai sykkimistä?',how:'Sähköauto jarruttaa enimmäkseen moottorilla, joten levyt ruostuvat usein. Jarruta voimakkaasti kahdesti 50 km/h nopeudesta.',p:'Jarrulevyjen ruostuminen (regeneratiivinen jarrutus)',sym:'Hankausta tai sykkimistä jarrutettaessa'},
+ '12v':{t:'Herääkö auto ja käynnistyykö keskinäyttö ilman 12 V akun varoitusta?',how:'Istu autoon, paina jarrua ja odota 10 sekuntia. Kuvaa näyttö.',p:'Heikko 12 V akku',sym:'Auto ei herää, 12 V varoitus'},
+ 'hv-ev':{t:'Onko auto ilman akku- tai latausvaroitusta, ja alkaako lataus kytkettäessä?',how:'Kytke myymälän laturiin minuutiksi. Kirjaa näytetty varaustaso.',p:'Ajoakun / latauksen vika',sym:'Akku- tai latausvaroitus, lataus ei ala'},
+ sw:{t:'Toimiiko keskinäyttö normaalisti, ilman jumittumista, uudelleenkäynnistymistä tai päivitysvirhettä?',how:'Avaa kartta, kamera ja asetusvalikko kerran.',p:'Viihdejärjestelmän / ohjelmiston vika',sym:'Näyttö jumittuu tai käynnistyy uudelleen, päivitysvirhe'},
+ dmf:{t:'Onko moottori tyhjäkäynnillä ilman rämisevää ääntä, joka loppuu kytkintä painettaessa?',how:'Moottori lämmin, vapaalla, jalka irti kytkimeltä. Kuuntele ja paina sitten kytkin pohjaan.',p:'Kaksoismassavauhtipyörän kuluminen',sym:'Tyhjäkäynnin räminä, joka loppuu kytkintä painettaessa'}};
+const FIMORE={'HV battery state of health':['Ajoakun kunto (SoH)','Toimintamatka lyhyempi kuin varaustasoon nähden odottaisi'],'Coolant pump / thermostat leak':['Jäähdytysnestepumpun / termostaatin vuoto','Vähän jäähdytysnestettä, vaaleanpunaista kerrostumaa'],'Timing belt / water pump due':['Jakohihna / vesipumppu erääntymässä','Ei merkintää vaihdosta huoltohistoriassa'],'Heavy tyre wear (EV weight)':['Renkaiden nopea kuluminen (sähköauton paino)','Renkaiden sisäreunat kuluneet'],'Brake disc corrosion (regen braking)':['Jarrulevyjen ruostuminen (regeneratiivinen jarrutus)','Hankausta tai sykkimistä jarrutettaessa'],
+ 'Carbon deposits (direct injection)':['Karstoittuminen (suoraruiskutus)','Epätasainen tyhjäkäynti, sytytyskatkoja kylmänä'],'Turbo wastegate rattle':['Turbon hukkaportin räminä','Rämisevä ääni kaasua nostettaessa'],
+ 'Inverter coolant pump':['Invertterin jäähdytysnestepumppu','Hybridivaroitus ajon jälkeen'],'Weak 12 V battery':['Heikko 12 V akku','Auto ei mene READY-tilaan'],
+ 'EGR valve / cooler fouling':['EGR-venttiilin / -jäähdyttimen karstoittuminen','Moottorin vikavalo, epätasainen tyhjäkäynti'],'Injector wear':['Suuttimien kuluminen','Epätasainen käynti kylmänä, savutus']};
+const FICAR={'1.4 TFSI e-tron, plug-in hybrid':'1.4 TFSI e-tron, ladattava hybridi','S tronic automatic':'S tronic -automaatti','FWD':'Etuveto','Not on registration document':'Ei rekisteröintitodistuksessa','Electric, 78 kWh battery':'Sähkö, 78 kWh akku','Automatic (EV)':'Automaatti (sähköauto)','Taken off the road (sales stock)':'Poistettu liikennekäytöstä (myyntivarasto)','Audi 1.4 TFSI e-tron':'Audi 1.4 TFSI e-tron','VW 1.4 TSI (103 kW)':'VW 1.4 TSI (103 kW)','Polestar 2 78 kWh':'Polestar 2 78 kWh','1.4 TSI, petrol':'1.4 TSI, bensiini','7-speed DSG automatic':'7-vaihteinen DSG-automaatti','1.8 hybrid, petrol/electric':'1.8 hybridi, bensiini/sähkö','e-CVT automatic':'e-CVT-automaatti','2.0 TDI, diesel':'2.0 TDI, diesel','6-speed manual':'6-vaihteinen manuaali',
+ 'VW 1.4 TSI with 7-speed DSG':'VW 1.4 TSI, 7-vaiht. DSG','Toyota 1.8 Hybrid':'Toyota 1.8 Hybrid','2.0 TDI diesel':'2.0 TDI diesel'};
+let LANG='en';try{LANG=localStorage.getItem('sci-lang')==='fi'?'fi':'en'}catch(e){}
+const T=(k,v)=>{let s=I18N[LANG][k]??I18N.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const fi=()=>LANG==='fi';
+const qt=(q,f)=>fi()&&FIQ[q.k]&&FIQ[q.k][f]?FIQ[q.k][f]:q[f];
+const pn=p=>fi()?(FIQ[p.k]?FIQ[p.k].p:(FIMORE[p.p]||[])[0])||p.p:p.p;
+const ps=p=>fi()?(FIQ[p.k]?FIQ[p.k].sym:(FIMORE[p.p]||[])[1])||p.sym:p.sym;
+const cv=s=>fi()&&FICAR[s]?FICAR[s]:s;
+const NUM=()=>fi()?'fi-FI':'en-US';
+const LBL={history:'Service history',keys:'Keys',body:'Bodywork',windscreen:'Windscreen',tyres:'Tyres',rust:'Rust',lights:'Warning lights',ac:'Air conditioning',interior:'Interior',leak:'Leaks under car',straight:'Drives straight',noise:'Noises',clutch:'Clutch',suspension:'Suspension',oil:'Oil residue'};
+const FT={history:'No service history',keys:'Only one working key',body:'Bodywork damage',windscreen:'Windscreen chip or crack',tyres:'Tyres worn or damaged',rust:'Rust on sills or wheel arches',lights:'Warning light stays on',ac:'Air conditioning not cold',interior:'Interior damage or smell',leak:'Fluid leak under the car',straight:'Pulls to one side',noise:'Unusual noise or vibration',clutch:'Clutch slipping or worn',suspension:'Suspension knocks over bumps',oil:'Oil residue on engine'};
+const ftxt=q=>q.src==='obd'?q.ft:fi()?(FIQ[q.k]&&(FIQ[q.k].ft||FIQ[q.k].p))||FT[q.k]||q.p:FT[q.k]||q.p;
+const lbl=q=>fi()?(FIQ[q.k]&&(FIQ[q.k].lbl||FIQ[q.k].p))||q.k:LBL[q.k]||q.p||q.k;
+const CATK={safety:'SAFETY',technical:'TECHNICAL',cosmetic:'COSMETIC',info:'INFO'};
+
+/* ---------- PHOTO ANGLES (placeholder list, final angles to follow) ---------- */
+const ANGLES=[
+ {id:'fl',deg:315,en:'Front left 3/4',fi:'Etuvasen 3/4'},
+ {id:'f',deg:0,en:'Front',fi:'Edestä'},
+ {id:'fr',deg:45,en:'Front right 3/4',fi:'Etuoikea 3/4'},
+ {id:'r',deg:90,en:'Right side',fi:'Oikea kylki'},
+ {id:'rr',deg:135,en:'Rear right 3/4',fi:'Takaoikea 3/4'},
+ {id:'b',deg:180,en:'Rear',fi:'Takaa'},
+ {id:'rl',deg:225,en:'Rear left 3/4',fi:'Takavasen 3/4'},
+ {id:'l',deg:270,en:'Left side',fi:'Vasen kylki'},
+ {id:'dash',zone:'dash',en:'Dashboard + odometer',fi:'Mittaristo + mittarilukema'},
+ {id:'eng',zone:'engine',en:'Engine bay',fi:'Moottoritila'},
+ {id:'uf',zone:'under',prop:1,en:'Underside front (on ramps)',fi:'Pohja edestä (ajorampeilla)'},
+ {id:'ur',zone:'under',prop:1,en:'Underside rear (on ramps)',fi:'Pohja takaa (ajorampeilla)'}];
+const an=a=>fi()?a.fi:a.en;
+function angleSvg(a){
+  let mark='';
+  if(a.deg!=null){const r=a.deg*Math.PI/180,cx=40+33*Math.sin(r),cy=40-33*Math.cos(r),tx=40+20*Math.sin(r),ty=40-20*Math.cos(r);
+    mark=`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#005834" stroke-width="2" marker-end="url(#ah)"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#a7d500" stroke="#005834" stroke-width="1.5"/>`}
+  const z=a.zone==='under'?'<rect x="27" y="13" width="26" height="54" rx="9" fill="#a7d500" fill-opacity=".55"/><path d="M18 70h44M22 66l-6 8M58 66l6 8" stroke="#005834" stroke-width="2" fill="none"/>':a.zone==='engine'?'<rect x="29" y="15" width="22" height="13" rx="3" fill="#a7d500"/>':a.zone==='dash'?'<rect x="29" y="31" width="22" height="5" rx="1.5" fill="#a7d500"/>':'';
+  return `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#005834"/></marker></defs>
+   <rect x="27" y="13" width="26" height="54" rx="9" fill="#fff" stroke="#005834" stroke-width="2"/>${z}<path d="M30 30 Q40 26 50 30" fill="none" stroke="#005834" stroke-width="1.5"/><path d="M31 56 Q40 59 49 56" fill="none" stroke="#005834" stroke-width="1.5"/>${mark}</svg>`;
+}
+/* downscale a photo to a JPEG data URL so it can go into the PDF */
+function toJpeg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})};im.onerror=no;im.src=u})}
+
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const S={why:{},obd:null,user:null,car:null,km:0,qs:[],ans:{},note:{},img:{},ph:{},draft:{},vv:{},voice:[],start:0,end:0,screen:'login',sent:false,sheet:false,vtext:'',vmap:null,vmsg:'',lerr:'',reportNo:0};
+let rec=null,tick=null;
+const app=document.getElementById('app');
+const eur=n=>fi()?n.toLocaleString('fi-FI')+' €':'€'+n.toLocaleString('en-US');
+const rng=c=>c[1]?eur(c[0])+' – '+eur(c[1]):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=t=>{const d=new Date(t);return d.getHours()+(fi()?'.':':')+String(d.getMinutes()).padStart(2,'0')};
+const dur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' '+T('min')+' '+(s%60)+' '+T('s')};
+const kmf=n=>n.toLocaleString(NUM())+' km';
+
+function mapVoice(text){
+  const out=[];
+  for(const s of text.split(/[.!?;\n]+/).map(x=>x.trim()).filter(Boolean)){
+    const hit=new Set();let specific=false;
+    for(const r of RULES){
+      if(r.g&&specific)continue;
+      const q=r.k.map(k=>S.qs.find(q=>q.k===k)).find(Boolean);
+      if(!q||hit.has(q.id)||!r.re.test(s))continue;
+      hit.add(q.id);if(!r.g)specific=true;
+      out.push({id:q.id,a:r.a,quote:s});
+    }
+  }
+  return out;
+}
+function build(car,km){
+  const std=STD.map((q,i)=>({...q,id:'s'+i,src:'std'}));
+  const model=[...car.issues].sort((a,b)=>b.w-a.w).slice(0,8).map((q,i)=>({...q,id:'m'+i,src:'model'}));
+  const kmq=KM.filter(r=>km>=r.min&&(!r.manual||car.manual)).map((q,i)=>({...q,id:'k'+i,src:'km'}));
+  const all=[...std,...model,...kmq];
+  return SECTIONS.flatMap(s=>all.filter(q=>q.sec===s));
+}
+function setLang(l){LANG=l;try{localStorage.setItem('sci-lang',l)}catch(e){}document.documentElement.lang=l;const y=window.scrollY;render();window.scrollTo(0,y)}
+const langSw=()=>`<div class="lang" role="group" aria-label="Language"><button data-l="en" class="${fi()?'':'on'}">EN</button><button data-l="fi" class="${fi()?'on':''}">FI</button></div>`;
+function bindLang(){document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l))}
+function who(){
+  const w=document.getElementById('who');
+  w.innerHTML=S.user?`${langSw()}<div><b>${esc(S.user.name)}</b><button id="out">${T('sign_out')}</button></div>`:'';
+  if(S.user)document.getElementById('out').onclick=()=>{stopRec();S.user=null;S.car=null;S.screen='login';render()};
+  document.getElementById('foot').textContent=T('foot');
+}
+
+/* LOGIN */
+const ICO_ID='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg>';
+const ICO_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>';
+function renderLogin(){
+  app.innerHTML=`<div class="lg">
+    <div class="lgtop">${langSw()}</div>
+    <img src="${LOGO}" alt="Kamux">
+    <div class="sub">Smart check-in</div>
+    <form id="lf" autocomplete="off" novalidate>
+      <label class="uf">${ICO_ID}<input id="eid" type="text" placeholder="${T('employee_id')}" aria-label="${T('employee_id')}" autocapitalize="characters" value="${esc(S.lid||'')}"></label>
+      <label class="uf">${ICO_LOCK}<input id="pin" type="password" placeholder="${T('password')}" aria-label="${T('password')}"></label>
+      <div class="lrow"><label><input type="checkbox" id="rem" checked> ${T('remember')}</label><button type="button" id="forgot">${T('forgot')}</button></div>
+      <button class="lime" type="submit">${T('signin')}</button>
+      ${S.lerr?`<p class="err">${esc(T(S.lerr))}</p>`:''}
+      <p class="hint">${T('demo_only')}<br><button type="button" id="demo">${T('fill_demo')}</button></p>
+    </form></div>`;
+  bindLang();
+  document.getElementById('demo').onclick=()=>{document.getElementById('eid').value='KMX-SP-0417';document.getElementById('pin').value='demo';};
+  document.getElementById('forgot').onclick=()=>{S.lerr='forgot_msg';S.lid=document.getElementById('eid').value;renderLogin()};
+  document.getElementById('lf').onsubmit=e=>{
+    e.preventDefault();
+    const id=document.getElementById('eid').value.trim().toUpperCase(),pw=document.getElementById('pin').value;
+    S.lid=id;
+    const u=USERS.find(u=>u.id===id);
+    if(!u){S.lerr='err_id';renderLogin();return}
+    if(!pw){S.lerr='err_pw';renderLogin();return}
+    login(u);
+  };
+}
+function login(u){S.user={...u,at:Date.now()};S.lerr='';S.screen='start';render()}
+
+/* START */
+const carRows=c=>[['vin',c.vin],['year',String(c.year)],['engine',cv(c.engine)],['power',c.power],['gearbox',cv(c.gear)],['drive',c.drive&&cv(c.drive)],['insp',c.insp],['status',c.status&&cv(c.status)]].filter(r=>r[1]).map(([k,v])=>[T(k),v]);
+function mixPills(qs){
+  const c=k=>qs.filter(q=>q.src===k).length;
+  return `<div class="mix"><span class="pill std">${c('std')} ${T('n_std')}</span><span class="pill model">${c('model')} ${T('n_model')}</span><span class="pill km">${c('km')} ${T('n_km')}</span><span class="pill std">${ANGLES.length} ${T('n_photo')}</span></div>`;
+}
+function renderStart(){
+  const car=S.car;
+  app.innerHTML=`
+  <h1>${T('new_checkin')}</h1>
+  <div class="card">
+    <label class="f" for="plate" style="margin-top:0">${T('plate_or_vin')}</label>
+    <form id="pf" class="exp"><input id="plate" type="text" placeholder="${T('plate_ph')}" autocomplete="off" autocapitalize="characters" value="${esc(S.q||(car?car.plate:''))}"><button class="primary" style="width:auto;min-height:48px" type="submit">${T('search')}</button></form>
+    ${S.perr?`<p class="lerr">${esc(T(S.perr[0],S.perr[1]))}</p>`:''}
+    <div class="chips">${CARS.map(c=>`<button class="chip ${car&&car.plate===c.plate?'on':''}" data-plate="${c.plate}">${c.plate}</button>`).join('')}</div>
+    <p class="small mut" style="margin:10px 0 0">${T('demo_hint')}</p>
+  </div>
+  ${car?`<div class="card">
+    <div class="plate">${esc(car.plate)}</div><div style="font-weight:600;font-size:18px;margin:2px 0 8px">${esc(car.name)}</div>
+    <div class="kv">${carRows(car).map(([k,v])=>`<div class="k">${k}</div><div class="v" style="overflow-wrap:anywhere">${esc(v)}</div>`).join('')}</div>
+    <label class="f" for="km">${T('mileage_confirm')}</label><input id="km" type="number" inputmode="numeric" step="1000" placeholder="km" value="${S.km||''}">
+    ${S.km?'':`<p class="lerr" id="kmw">${T('km_missing')}</p>`}
+    <div class="small mut" style="margin-top:10px">${T('will_contain')}</div>
+    <div id="mix">${mixPills(build(car,S.km))}</div>
+  </div>
+  <button class="primary" id="go" ${S.km?'':'disabled'}>${T('start')}</button>`:''}`;
+  app.querySelectorAll('[data-plate]').forEach(b=>b.onclick=()=>pick(b.dataset.plate));
+  const pl=document.getElementById('plate');
+  pl.oninput=()=>{S.q=pl.value};
+  document.getElementById('pf').onsubmit=e=>{e.preventDefault();lookup(pl.value)};
+  const km=document.getElementById('km');
+  if(km)km.oninput=()=>{S.km=Math.max(0,+km.value||0);document.getElementById('mix').innerHTML=mixPills(build(S.car,S.km));document.getElementById('go').disabled=!S.km;const w=document.getElementById('kmw');if(w)w.hidden=!!S.km};
+  const go=document.getElementById('go');
+  if(go)go.onclick=()=>{Object.assign(S,{qs:build(S.car,S.km),ans:{},note:{},img:{},ph:{},why:{},obd:null,draft:{},vv:{},voice:[],vtext:'',vmap:null,sheet:false,start:Date.now(),sent:false,screen:'check',reportNo:418+Math.floor(Math.random()*500)});render();window.scrollTo(0,0)};
+}
+function pick(p){S.car=CARS.find(c=>c.plate===p);S.km=S.car.km||0;S.q=S.car.plate;S.perr=null;renderStart()}
+function lookup(v){
+  const x=v.replace(/[\s-]/g,'').toUpperCase();S.q=v;
+  const c=CARS.find(c=>c.plate.replace('-','')===x||c.vin===x);
+  if(c){pick(c.plate);return}
+  S.car=null;
+  S.perr=x.length===17?[/[IOQ]/.test(x)?'err_vin_ioq':'err_vin_nf']:x.length>8?['err_vin_len',{n:x.length}]:['err_plate'];
+  renderStart();
+}
+
+/* CHECK */
+function tag(q){
+  if(q.src==='model')return '<span class="pill model">'+T('tag_model')+' · '+esc(cv(S.car.key))+'</span>';
+  if(q.src==='km')return '<span class="pill km">'+T('tag_km')+'</span>';
+  return '<span class="pill std">'+T('tag_std')+'</span>';
+}
+function qCard(q){
+  const a=S.ans[q.id],d=!a&&S.draft[q.id];
+  const draft=d?`<div class="draft"><div class="dl">${T('vdraft',{a:d.a==='ok'?T('ok'):T('nok')})}</div><q>${esc(d.quote)}</q>
+    <div class="dbtn"><button data-acc="${q.id}">${T('confirm')}</button><button data-dis="${q.id}">${T('dismiss')}</button></div></div>`:'';
+  const im=S.img[q.id];
+  const extra=(a==='nok'||(q.photo&&a))?`<div class="extra">
+    ${a==='nok'?`<textarea data-note="${q.id}" rows="2" placeholder="${T('note_ph')}">${esc(S.note[q.id]||'')}</textarea>`:''}
+    <label class="photo">${im?`<img src="${im.src}" alt="">`:''}<input type="file" accept="image/*" capture="environment" data-img="${q.id}"><span>${im?T('photo_added'):(q.photo?T('add_photo_req'):T('add_photo'))}</span></label>
+  </div>`:'';
+  return `<div class="card q">
+    <div class="tags">${tag(q)}${q.photo?'<span class="pill std">'+T('photo')+'</span>':''}</div>
+    <p>${esc(qt(q,'t'))}</p><div class="how">${esc(qt(q,'how'))}</div>${draft}
+    <div class="ans">
+      <button class="ok ${a==='ok'?'on':''}" data-a="ok" data-q="${q.id}">${T('ok')}</button>
+      <button class="nok ${a==='nok'?'on':''}" data-a="nok" data-q="${q.id}">${T('nok')}</button>
+      <button class="cant ${a==='cant'?'on':''}" data-a="cant" data-q="${q.id}">${T('cant')}</button>
+    </div>${extra}${a==='cant'?`<div class="extra"><label class="small" style="font-weight:600" for="why-${q.id}">${T('reason_pick')}</label><textarea id="why-${q.id}" data-whyt="${q.id}" rows="2" placeholder="${T('reason_other_ph')}">${esc(S.why[q.id]||'')}</textarea></div>`:''}</div>`;
+}
+const REASONS=['weather','access','start','safety','tool','time','other'];
+function obdBlock(){
+  const o=S.car.obd,st=S.obd;
+  let body='';
+  if(st==='busy')body=`<p class="small"><b>${T('obd_busy')}</b></p>`;
+  else if(st==='done'){
+    body=`<div class="toast" style="margin:8px 0">${T('obd_done')}</div>
+    <div class="small mut">${T('obd_codes')}</div>
+    ${o.codes.length?o.codes.map(c=>`<div class="row"><span><b>${c[0]}</b> · ${esc(fi()?c[2]:c[1])}</span><span class="c">${rng(c[3])}</span></div>`).join(''):`<p style="margin:4px 0">${T('obd_none')}</p>`}
+    ${o.ready?`<div class="row"><span>${T('obd_ready')}</span><span class="c ${o.ready[0]<o.ready[1]?'v-cant':'v-ok'}">${o.ready[0]} / ${o.ready[1]}</span></div>${o.ready[0]<o.ready[1]?`<p class="small" style="color:var(--ora);font-weight:600;margin:4px 0">${T('obd_ready_warn')}</p>`:''}`:`<p class="small mut">${T('obd_ev')}</p>`}
+    <button id="obdgo" style="margin-top:8px">${T('obd_rescan')}</button>`;
+  } else body=`<button class="primary" id="obdgo" style="margin-top:10px">${T('obd_btn')}</button>`;
+  return `<h2>${T('obd')}</h2><div class="card"><p class="small mut" style="margin:0">${T('obd_hint')}</p>${body}<p class="small mut" style="margin:8px 0 0">${T('obd_demo')}</p></div>`;
+}
+const obdF=()=>S.obd!=='done'?[]:S.car.obd.codes.map((c,i)=>({id:'obd'+i,k:'obd',src:'obd',cat:'technical',cost:c[3],code:c[0],t:c[0]+' '+c[1],ft:c[0]+' · '+(fi()?c[2]:c[1])}));
+function tdBrief(qs){
+  const items=qs.filter(q=>q.src!=='std');
+  if(!items.length)return '';
+  return `<div class="card brief"><div class="cap" style="font-size:17px">${T('td_title')}</div><p class="small mut" style="margin:4px 0 8px">${T('td_hint')}</p>
+   ${items.map(q=>`<div class="row"><span><b>${esc(q.src==='model'?pn(q):lbl(q))}</b><br><span class="small">${esc(q.src==='model'?ps(q):qt(q,'how'))}</span></span><span class="pill ${q.src==='model'?'model':'km'}" style="align-self:flex-start;flex:none">${q.src==='model'?T('tag_model'):T('tag_km')}</span></div>`).join('')}</div>`;
+}
+function photoBlock(){
+  const n=ANGLES.filter(a=>S.ph[a.id]).length;
+  return `<h2>${T('photos')}</h2><div class="card"><div class="barrow"><span class="small mut">${T('photos_hint')}</span><b class="small" style="white-space:nowrap;flex:none">${T('photos_n',{d:n,n:ANGLES.length})}</b></div>
+   <div class="angles">${ANGLES.map(a=>`<label class="ang ${S.ph[a.id]?'done':''}">${S.ph[a.id]?`<img src="${S.ph[a.id].src}" alt="">`:angleSvg(a)}<input type="file" accept="image/*" capture="environment" data-ang="${a.id}"><span>${esc(an(a))}</span>${a.prop?`<i class="prop">${T('proposal')}</i>`:''}</label>`).join('')}</div>
+   <p class="small mut" style="margin:6px 0 0">${T('photos_placeholder')}</p></div>
+   ${obdBlock()}`;
+}
+function renderCheck(){
+  const done=S.qs.filter(q=>S.ans[q.id]).length,n=S.qs.length;
+  const nd=Object.keys(S.draft).filter(id=>!S.ans[id]).length;
+  app.innerHTML=`
+  <div class="bar"><div class="barrow"><span><b>${esc(S.car.plate)}</b> · ${esc(S.car.name)}</span><span class="timer" id="timer">0:00 / 15:00</span></div>
+  <div class="barrow small mut" style="margin-top:2px"><span>${T('answered',{d:done,n})}${nd?` · <b style="color:var(--dg)">${T('drafts',{n:nd})}</b>`:''}</span><span>${T('sorted')}</span></div>
+  <div class="track"><i style="width:${n?done/n*100:0}%"></i></div></div>
+  ${photoBlock()}
+  ${SECTIONS.map(s=>{const qs=S.qs.filter(q=>q.sec===s);return qs.length?`<h2>${T(s)}</h2>${s==='Test drive'?tdBrief(qs):''}${qs.map(qCard).join('')}`:''}).join('')}
+  <div class="btns"><button id="back">${T('back_vehicle')}</button></div>
+  <div class="tbar"><div class="in"><span>${T('answered',{d:done,n})}</span><button class="primary" id="fin">${T('finish')}</button></div></div>
+  <button class="mic" id="mic" aria-label="${T('voice_note')}">${MIC}</button>
+  ${S.sheet?sheet():''}`;
+  updTimer();
+  const keep=fn=>()=>{const y=window.scrollY;fn();renderCheck();window.scrollTo(0,y)};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=keep(()=>{tick10();const id=b.dataset.q;delete S.draft[id];delete S.vv[id];if(S.ans[id]===b.dataset.a)delete S.ans[id];else S.ans[id]=b.dataset.a}));
+  app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=keep(()=>{const id=b.dataset.acc,d=S.draft[id];S.ans[id]=d.a;S.vv[id]=1;if(d.a==='nok'&&!S.note[id])S.note[id]=d.quote;delete S.draft[id]}));
+  app.querySelectorAll('[data-dis]').forEach(b=>b.onclick=keep(()=>{delete S.draft[b.dataset.dis]}));
+  app.querySelectorAll('[data-whyt]').forEach(t=>t.oninput=()=>{S.why[t.dataset.whyt]=t.value});
+  const og=document.getElementById('obdgo');if(og)og.onclick=keep(()=>{S.obd='busy';setTimeout(()=>{if(S.screen==='check'){S.obd='done';const y=window.scrollY;renderCheck();window.scrollTo(0,y)}},1500)});
+  app.querySelectorAll('[data-note]').forEach(t=>t.oninput=()=>{S.note[t.dataset.note]=t.value});
+  app.querySelectorAll('[data-img]').forEach(f=>f.onchange=()=>{const file=f.files[0];if(file)toJpeg(file).then(p=>keep(()=>{S.img[f.dataset.img]=p})()).catch(()=>{})});
+  app.querySelectorAll('[data-ang]').forEach(f=>f.onchange=()=>{const file=f.files[0];if(file)toJpeg(file).then(p=>keep(()=>{S.ph[f.dataset.ang]=p})()).catch(()=>{})});
+  document.getElementById('mic').onclick=keep(()=>{S.sheet=true;S.vmap=null;S.vmsg=''});
+  document.getElementById('fin').onclick=()=>{stopRec();S.end=Date.now();S.sent=false;S.screen='result';render();window.scrollTo(0,0)};
+  document.getElementById('back').onclick=()=>{stopRec();S.screen='start';render()};
+  if(S.sheet){bindSheet(keep);sheetIn()}
+}
+/* ---- Springs (apple-design §3–6): critically damped by default, interruptible, velocity-aware ---- */
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function spring(get,set,to,v0,{damping=1,response=.35}={},done){
+  const k=Math.pow(2*Math.PI/response,2),c=4*Math.PI*damping/response;
+  let x=get(),v=v0||0,last=performance.now(),id;
+  const step=t=>{let dt=Math.min(.032,(t-last)/1000);last=t;
+    const a=-k*(x-to)-c*v;v+=a*dt;x+=v*dt;set(x,v);
+    if(Math.abs(v)<4&&Math.abs(x-to)<.5){set(to,0);done&&done();return}
+    id=requestAnimationFrame(step)};
+  id=requestAnimationFrame(step);
+  return {stop:()=>cancelAnimationFrame(id),vel:()=>v};
+}
+const project=(v,d=.998)=>(v/1000)*d/(1-d);
+const rubber=(o,dim,c=.55)=>(o*dim*c)/(dim+c*Math.abs(o));
+const SH={y:0,v:0,anim:null,open:false};
+function sheetSet(y,v){
+  const el=document.querySelector('.sheet .in'),sc=document.querySelector('.sheet');if(!el)return;
+  SH.y=y;SH.v=v||0;const h=el.offsetHeight||1;
+  el.style.transform='translateY('+Math.max(-40,y)+'px)';
+  sc.style.backgroundColor='rgba(0,0,0,'+(0.4*Math.max(0,Math.min(1,1-y/h))).toFixed(3)+')';
+}
+function sheetIn(){
+  const el=document.querySelector('.sheet .in');if(!el)return;
+  if(!SH.open){SH.open=true;
+    if(RM()){el.style.transition='opacity 200ms ease';el.style.opacity=0;sheetSet(0);requestAnimationFrame(()=>el.style.opacity=1);return}
+    sheetSet(el.offsetHeight);SH.anim&&SH.anim.stop();SH.anim=spring(()=>SH.y,sheetSet,0,0,{damping:1,response:.35});
+  } else sheetSet(SH.y);
+}
+function sheetOut(after,v0){
+  const el=document.querySelector('.sheet .in');
+  const fin=()=>{SH.open=false;SH.y=0;after()};
+  if(!el||RM()){fin();return}
+  SH.anim&&SH.anim.stop();
+  /* exits along the same path it came in: down */
+  SH.anim=spring(()=>SH.y,sheetSet,el.offsetHeight+20,v0||0,{damping:1,response:.3},fin);
+}
+function sheetDrag(closeFn){
+  const g=document.getElementById('grab'),el=document.querySelector('.sheet .in');if(!g||!el)return;
+  let sy=0,y0=0,hist=[],drag=false;
+  g.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;g.setPointerCapture(e.pointerId);SH.anim&&SH.anim.stop();sy=e.clientY;y0=SH.y;hist=[[e.clientY,e.timeStamp]]});
+  g.addEventListener('pointermove',e=>{if(!drag)return;let y=y0+(e.clientY-sy);if(y<0)y=rubber(y,el.offsetHeight);sheetSet(y);hist.push([e.clientY,e.timeStamp]);if(hist.length>5)hist.shift()});
+  const up=e=>{if(!drag)return;drag=false;
+    const a=hist[0],b=hist[hist.length-1],vel=b[1]>a[1]?(b[0]-a[0])/((b[1]-a[1])/1000):0;
+    const h=el.offsetHeight,end=SH.y+project(vel);
+    if(end>h*.45)closeFn(vel);
+    else{SH.anim=spring(()=>SH.y,sheetSet,0,vel,{damping:.8,response:.3})}};
+  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  /* tap on the dimmed area closes too */
+  document.querySelector('.sheet').addEventListener('click',e=>{if(e.target.classList.contains('sheet'))closeFn(0)});
+}
+const tick10=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+function sheet(){
+  const qtx=id=>qt(S.qs.find(q=>q.id===id),'t');
+  return `<div class="sheet"><div class="in" role="dialog" aria-label="${T('voice_note')}">
+    <div class="grab" id="grab"><div class="barrow"><h2 style="margin:0">${T('voice_note')}</h2><button id="close">${T('close')}</button></div></div>
+    <p class="small mut" style="margin:6px 0 0">${T('voice_safe')} ${T('voice_en_only')}</p>
+    <div class="rec"><button id="rec" class="${rec?'live':''}" aria-label="${rec?T('listening'):T('tap_record')}">${MIC}</button>
+      <span class="small">${rec?T('listening'):T('tap_record')}${S.vmsg?`<br><span class="mut">${esc(S.vmsg)}</span>`:''}</span></div>
+    <label for="vt" class="f">${T('transcript')}</label>
+    <textarea id="vt" rows="4" placeholder="e.g. The steering pulls a little to the left…">${esc(S.vtext)}</textarea>
+    <div class="chips"><button class="chip" id="ex">${T('use_example')}</button></div>
+    <div class="btns"><button class="primary" id="mapb">${T('make_draft')}</button></div>
+    ${S.vmap?`<div class="card map"><b>${T('draft_n',{n:S.vmap.length})}</b>
+      ${S.vmap.length?S.vmap.map(m=>`<div class="row"><span>${esc(qtx(m.id))}</span><span class="${m.a==='ok'?'v-ok':'v-nok'}">${m.a==='ok'?T('ok'):T('nok')}</span></div>`).join(''):`<p class="mut">${T('nothing')}</p>`}
+      <p class="small" style="font-weight:600;color:var(--dg);margin:8px 0 0">${T('reported')}</p>
+      ${S.vmap.length?`<div class="btns"><button class="lime" id="apply">${T('add_drafts')}</button></div>`:''}</div>`:''}
+  </div></div>`;
+}
+function bindSheet(keep){
+  const vt=document.getElementById('vt');
+  vt.oninput=()=>{S.vtext=vt.value};
+  const closeSheet=v=>{stopRec();sheetOut(()=>keep(()=>{S.sheet=false})(),v)};
+  document.getElementById('close').onclick=()=>closeSheet(0);
+  sheetDrag(closeSheet);
+  document.getElementById('ex').onclick=keep(()=>{S.vtext=S.car.voice;S.vmap=null});
+  document.getElementById('mapb').onclick=keep(()=>{stopRec();S.vmap=mapVoice(S.vtext)});
+  const ap=document.getElementById('apply');
+  if(ap)ap.onclick=()=>{S.vmap.forEach(m=>{if(!S.ans[m.id])S.draft[m.id]=m});S.voice.push({t:S.vtext.trim(),at:Date.now(),map:S.vmap});S.vtext='';S.vmap=null;tick10();sheetOut(()=>keep(()=>{S.sheet=false})(),0)};
+  document.getElementById('rec').onclick=()=>{if(rec){stopRec();keep(()=>{})()}else startRec(keep)};
+}
+let DICT=null,DL=null,dictBound=false;
+(async()=>{try{if(window.claude&&window.claude.use){DICT=await window.claude.use('dictation');DL=await window.claude.use('downloads')}}catch(e){}})();
+function startRec(keep){
+  if(DICT){
+    if(!dictBound){dictBound=true;
+      DICT.onFinal(({text})=>{S.vtext=(S.vtext?S.vtext.trim()+' ':'')+text.trim()+(/[.!?]$/.test(text.trim())?'':'.');const vt=document.getElementById('vt');if(vt)vt.value=S.vtext});
+      DICT.onPartial(({text})=>{const vt=document.getElementById('vt');if(vt)vt.value=(S.vtext?S.vtext+' ':'')+text});
+      DICT.onState(({state})=>{if(state==='idle'&&rec&&rec.dict){rec=null;if(S.sheet&&S.screen==='check'){const y=window.scrollY;renderCheck();window.scrollTo(0,y)}}});
+    }
+    rec={dict:true};S.vmsg='';
+    DICT.start().catch(e=>{rec=null;S.vmsg=(e&&e.code)==='not_granted'?'Microphone not allowed. Type the note or use the example.':'Recording did not start. Try again or type the note.';if(S.sheet){const y=window.scrollY;renderCheck();window.scrollTo(0,y)}});
+    keep(()=>{})();return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){S.vmsg='Speech recognition is not available in this browser. Type the note or use the example.';keep(()=>{})();return}
+  try{
+    const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+    const base=S.vtext?S.vtext.trim()+' ':'';
+    r.onresult=e=>{let got='';for(const x of e.results)got+=x[0].transcript+'. ';S.vtext=base+got;const vt=document.getElementById('vt');if(vt)vt.value=S.vtext};
+    r.onerror=e=>{S.vmsg=e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone is blocked here. Type the note or use the example.':'Recording stopped ('+e.error+').'};
+    r.onend=()=>{if(rec===r){rec=null;if(S.sheet)keep(()=>{})()}};
+    rec=r;S.vmsg='';r.start();keep(()=>{})();
+  }catch(err){rec=null;S.vmsg='Microphone is not available here. Type the note or use the example.';keep(()=>{})()}
+}
+function stopRec(){if(rec){const r=rec;rec=null;try{if(r.dict)DICT.stop().catch(()=>{});else r.stop()}catch(e){}}}
+function updTimer(){
+  const el=document.getElementById('timer');if(!el)return;
+  const s=Math.floor((Date.now()-S.start)/1000);
+  el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 15:00';
+  el.classList.toggle('over',s>900);
+}
+
+/* ASSESS */
+const obdWarn=()=>S.obd==='done'&&S.car.obd.ready&&S.car.obd.ready[0]<S.car.obd.ready[1];
+const whyTxt=q=>S.ans[q.id]==='cant'&&S.why[q.id]&&S.why[q.id].trim()?S.why[q.id].trim():T('r_none');
+function ncList(){const r=[...assess().unk.map(q=>[qt(q,'t'),whyTxt(q)])];
+  if(!(S.ph.uf&&S.ph.ur))r.push([T('underside'),T('r_ramps')]);
+  if(S.obd!=='done')r.push([T('obd'),T('r_noscan')]);
+  return r}
+function assess(){
+  const nok=[...S.qs.filter(q=>S.ans[q.id]==='nok'),...obdF()];
+  const unk=S.qs.filter(q=>S.ans[q.id]==='cant'||!S.ans[q.id]);
+  const noPhoto=S.qs.filter(q=>q.photo&&S.ans[q.id]&&S.ans[q.id]!=='cant'&&!S.img[q.id]);
+  const noAngle=ANGLES.filter(a=>!S.ph[a.id]);
+  const lo=nok.reduce((t,q)=>t+q.cost[0],0),hi=nok.reduce((t,q)=>t+q.cost[1],0);
+  const modelUnk=unk.filter(q=>q.src!=='std');
+  let level='green',why=T('why_none');
+  const ns=nok.filter(q=>q.cat==='safety').length;
+  if(ns){level='red';why=T('why_safety',{n:ns})+(hi>2000?T('why_plus'):'')}
+  else if(hi>2000){level='red';why=T('why_cost')}
+  else if(hi>=500||nok.some(q=>q.cat==='technical')||modelUnk.length){level='orange';why=modelUnk.length&&!nok.length?T('why_model'):T('why_tech')}
+  else if(obdWarn()){level='orange';why=T('why_obd')}
+  if(level!=='green'&&obdWarn()&&!why.includes('OBD'))why+=' · '+T('why_obd');
+  return {nok,unk,noPhoto,noAngle,lo,hi,level,why,action:T('act_'+level),label:T('risk_'+level)};
+}
+const srcTxt=q=>q.src==='obd'?T('obd_src'):(q.src==='model'?T('known_src')+' '+cv(S.car.key):q.src==='km'?T('tag_km'):T(q.sec))+(S.vv[q.id]?' · '+T('voice_conf'):S.img[q.id]?' · '+T('photo_src'):'');
+function riskBlock(r){
+  return `<div class="risk ${r.level}"><div class="lv"><h1>${r.label}</h1><p>${esc(r.why)}</p></div>
+    <div class="nx"><b>${T('next_action')}</b> ${r.action}<div class="nums"><div><span>${T('est_cost')}</span><b>${r.hi?rng([r.lo,r.hi]):eur(0)}</b></div><div><span>${T('checked')}</span><b>${S.qs.length-r.unk.length} / ${S.qs.length}</b></div></div></div></div>`;
+}
+function findings(r){
+  if(!r.nok.length)return `<p class="mut">${T('no_findings')}</p>`;
+  const col={safety:'var(--red)',technical:'var(--ora)',cosmetic:'var(--mut)',info:'var(--dg)'};
+  return r.nok.map((q,i)=>`<div class="fnd"><div class="n">${i+1}</div><div><div class="ct" style="color:${col[q.cat]}">${T(CATK[q.cat]).toUpperCase()}</div><b>${esc(ftxt(q))}</b>${S.note[q.id]?'<br>“'+esc(S.note[q.id])+'”':''}<div class="o">${esc(srcTxt(q))}</div></div><div class="c">${rng(q.cost)}</div></div>`).join('')
+   +`<div class="tot"><span>${T('total')}</span><span>${rng([r.lo,r.hi])}</span></div>`;
+}
+
+/* RESULT */
+function renderResult(){
+  const r=assess();
+  const miss=[...r.noAngle.filter(a=>!a.prop).map(a=>T('photos')+': '+an(a)),...r.noPhoto.map(q=>qt(q,'t'))];
+  app.innerHTML=`
+  <div class="small mut">${esc(S.car.plate)} · ${esc(S.car.name)} · ${kmf(S.km)} · ${dur(S.end-S.start)}</div>
+  ${riskBlock(r)}
+  <div class="card"><h2 style="margin-top:0">${T('findings')}</h2>${findings(r)}</div>
+  <div class="card"><h2 style="margin-top:0">${T('not_checked')} (${ncList().length})</h2>
+    ${r.unk.map(q=>`<div class="row"><span>${esc(qt(q,'t'))}${S.draft[q.id]?`<br><span class="small" style="color:var(--dg)">${T('voice_not_conf')}</span>`:''}</span><span class="small v-cant" style="text-align:right">${esc(whyTxt(q))}</span></div>`).join('')}
+    ${(S.ph.uf&&S.ph.ur)?'':`<div class="row"><span>${T('underside')}</span><span class="small v-cant">${T('r_ramps')}</span></div>`}
+    ${S.obd==='done'?'':`<div class="row"><span>${T('obd')}</span><span class="small v-cant">${T('r_noscan')}</span></div>`}</div>
+  ${miss.length?`<div class="card"><h2 style="margin-top:0">${T('missing_photos')} (${miss.length})</h2>${miss.map(t=>`<div class="row"><span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${S.sent?`<div class="toast">${T('saved_overview')}</div>`:''}
+  <div class="btns"><button class="lime" id="rep">${T('view_report')}</button><button class="primary" id="pdf1">${T('export')}</button><p class="small" id="pmsg" style="margin:0;color:var(--dg)"></p>
+  <button class="primary" id="send" ${S.sent?'disabled':''}>${T('send')}</button>
+  <button id="edit">${T('back_q')}</button><button id="new">${T('new')}</button></div>`;
+  document.getElementById('rep').onclick=()=>{S.screen='report';render();window.scrollTo(0,0)};
+  document.getElementById('pdf1').onclick=()=>exportPDF('pmsg');
+  document.getElementById('send').onclick=()=>{S.sent=true;renderResult()};
+  document.getElementById('edit').onclick=()=>{S.screen='check';render()};
+  document.getElementById('new').onclick=()=>{S.car=null;S.q='';S.screen='start';render();window.scrollTo(0,0)};
+}
+
+/* REPORT (screen) */
+function renderReport(){
+  const d=reportData();
+  const cls={ok:'v-ok',nok:'v-nok',cant:'v-cant',mech:'v-cant'};
+  const cp=d.common.map(p=>`<tr class="${p.top?'top3':''}"><td data-l="${T('problem')}"><b>${esc(p.p)}</b></td><td data-l="${T('notices')}">${esc(p.sym)}</td><td data-l="${T('who')}"><b>${esc(p.who)}</b></td><td data-l="${T('typ_cost')}">${p.cost}</td><td data-l="${T('result_s')}"><span class="${cls[p.cls]}">${p.res}</span>${p.ref?`<br><span class="note">${p.ref}</span>`:''}</td></tr>`).join('');
+  let last='';
+  const cl=d.checklist.map(r=>{const s=r.sec===last?'':r.sec;last=r.sec;return `<tr><td data-l="${T('section')}" class="sec">${esc(s)}</td><td data-l="${T('check')}">${esc(r.t)}${r.mark?' '+r.mark:''}</td><td data-l="${T('result_s')}"><span class="${cls[r.cls]}">${r.res}</span></td><td data-l="${T('note')}" class="note">${r.note}</td></tr>`}).join('');
+  const vn=d.voice.map((v,i)=>`<div class="vn"><b>${T('voice_note')} ${i+1}</b> · ${v.time}<q>${esc(v.text)}</q>${T('mapped')} ${v.mapped.map(m=>`<span class="${m.ok?'v-ok':'v-nok'}">${esc(m.label)} (${m.ok?T('res_ok'):T('res_nok')})</span>`).join(' · ')}
+    <div class="note">${esc(v.conf)}</div></div>`).join('');
+  const r=assess();
+  app.innerHTML=`
+  <div class="btns" style="margin:0 0 6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button id="bk">${T('back_result')}</button><button class="primary" style="min-height:44px;font-size:16px" id="pdf2">${T('export_short')}</button></div><p class="small" id="pmsg" style="margin:4px 0;color:var(--dg)"></p>
+  <article class="rep">
+    <div class="hd"><img src="${LOGO}" alt="Kamux"><div class="cap">${T('rep_title')}</div>
+      <div class="meta">${T('trade_in')} · ${T('no')} ${d.no} · ${d.date}, ${d.time}</div></div>
+    <div class="bd">
+      <div class="plate">${esc(d.car.plate)}</div><div style="font-weight:600;font-size:18px">${esc(d.car.name)}</div>
+      <div class="kv" style="margin-top:6px">${d.carRows.map(([k,v])=>`<div class="k">${k}</div><div class="v" style="overflow-wrap:anywhere">${esc(v)}</div>`).join('')}</div>
+      <div class="by"><div class="cap">${T('inspected_by')}</div><div class="kv">${d.userRows.map(([k,v])=>`<div class="k">${k}</div><div class="v">${esc(v)}</div>`).join('')}</div></div>
+      ${riskBlock(r)}
+      <h2>${T('findings')}</h2>${findings(r)}
+      <h2>${T('common')} · ${esc(d.car.name)}</h2>
+      <p class="note">${esc(d.commonNote)}</p>
+      <table class="stack"><thead><tr><th>${T('problem')}</th><th>${T('notices')}</th><th>${T('who')}</th><th>${T('typ_cost')}</th><th>${T('result')}</th></tr></thead><tbody>${cp}</tbody></table>
+      <h2>${T('checklist')}</h2>
+      <table class="stack"><thead><tr><th>${T('section')}</th><th>${T('check')}</th><th>${T('result_s')}</th><th>${T('note')}</th></tr></thead><tbody>${cl}</tbody></table>
+      <p class="note">${T('legend')}</p>
+      <h2>${T('obd')}</h2>
+      ${d.obd.done?`${d.obd.codes.length?d.obd.codes.map(c=>`<div class="row"><span><b>${c.code}</b> · ${esc(c.desc)}</span><span class="c">${c.cost}</span></div>`).join(''):`<p>${T('obd_none')}</p>`}
+        ${d.obd.ready?`<div class="row"><span>${T('obd_ready')}</span><span class="c">${d.obd.ready}</span></div>`:''}${d.obd.warn?`<p class="small v-cant">${esc(d.obd.warn)}</p>`:''}`:`<p class="mut">${T('r_noscan')}</p>`}
+      ${d.voice.length?`<h2>${T('voice_notes')}</h2>${vn}`:''}
+      <h2>${T('not_checked')}</h2>
+      ${d.notChecked.map(([t,w])=>`<div class="row"><span>${esc(t)}<br><span class="small v-cant">${esc(w)}</span></span><span class="small mut">${T('mech_check')}</span></div>`).join('')}
+      <p class="note">${T('disclaimer')}</p>
+      <h2>${T('signoff')}</h2>
+      <div class="sign"><div><span class="note">${T('salesperson')}</span><br><b>${esc(d.user.name)}</b> · ${esc(d.user.id)}<br>${T('signed_dig')}<br>${d.date}, ${d.time}</div><div><span class="note">${T('mech_review')}</span><br>${T('name')}: ________<br><br>${T('date')}: ________</div></div>
+      <h2>${T('photos')}</h2>
+      <div class="rgrid">${d.photos.map(p=>`<figure>${p.src?`<img src="${p.src}" alt="">`:`<div class="miss">${T('missing_angle')}</div>`}<figcaption>${esc(p.label)}</figcaption></figure>`).join('')}</div>
+      <p class="note" style="margin-top:14px">${T('student')}</p>
+    </div>
+  </article>
+  <p class="small mut">${T('real_pdf')}</p>`;
+  document.getElementById('bk').onclick=()=>{S.screen='result';render();window.scrollTo(0,0)};
+  document.getElementById('pdf2').onclick=()=>exportPDF('pmsg');
+}
+
+/* REPORT DATA (shared by screen and PDF) */
+function reportData(){
+  const r=assess(),c=S.car,u=S.user,d=new Date(S.end);
+  const fIdx=q=>r.nok.indexOf(q);
+  const RES={ok:T('res_ok'),nok:T('res_nok'),cant:T('res_cant')};
+  const res=q=>S.ans[q.id]||'cant';
+  const shown=[...c.issues].sort((a,b)=>b.w-a.w);
+  const fref=q=>{const i=fIdx(q);return i>=0?T('finding')+' '+(i+1):''};
+  return {lang:LANG,no:'SCI-2026-'+String(S.reportNo).padStart(6,'0'),date:d.toLocaleDateString(fi()?'fi-FI':'en-GB',{day:'numeric',month:fi()?'numeric':'short',year:'numeric'}),time:hm(S.end),
+    car:{plate:c.plate,name:c.name},
+    carRows:(()=>{const r=carRows(c);r.splice(2,0,[T('mileage'),kmf(S.km)]);return r})(),
+    user:{name:u.name,id:u.id},
+    userRows:[[T('salesperson'),u.name],[T('employee_id'),u.id],[T('showroom'),u.store],[T('signed_in'),T('emp_account')+', '+hm(u.at)],[T('checkin_time'),dur(S.end-S.start)]],
+    risk:{level:r.level,label:r.label,why:r.why,action:r.action,cost:r.hi?rng([r.lo,r.hi]):eur(0),checked:(S.qs.length-r.unk.length)+' / '+S.qs.length},
+    findings:r.nok.map(q=>({cat:T(CATK[q.cat]),catk:q.cat,title:ftxt(q),note:S.note[q.id]||'',origin:srcTxt(q),cost:rng(q.cost)})),
+    commonNote:T('common_note',{n:shown.length}),
+    common:[...shown.map((p,i)=>{const q=S.qs.find(x=>x.k===p.k),a=res(q);return {top:1,rank:i+1,p:pn(p),sym:ps(p),who:T('who_sp'),cost:rng(p.cost),res:RES[a],cls:a,ref:fref(q)}}),
+            ...c.more.map(p=>({top:0,p:pn(p),sym:ps(p),who:T('who_mech'),cost:rng(p.cost),res:T('for_mech'),cls:'mech',ref:T('not_in')}))],
+    obd:{done:S.obd==='done',codes:S.obd==='done'?c.obd.codes.map(x=>({code:x[0],desc:fi()?x[2]:x[1],cost:rng(x[3])})):[],ready:S.obd==='done'&&c.obd.ready?c.obd.ready.join(' / '):'',warn:obdWarn()?T('obd_ready_warn'):(S.obd==='done'&&!c.obd.ready?T('obd_ev'):'')},
+    checklist:S.qs.map(q=>{const a=res(q);return {sec:T(q.sec),t:qt(q,'t'),mark:q.src==='model'?'*':q.src==='km'?'**':'',res:RES[a],cls:a,note:fref(q)}}),
+    photos:[...ANGLES.filter(a=>!a.prop||S.ph[a.id]).map(a=>({label:an(a),src:S.ph[a.id]?S.ph[a.id].src:'',w:S.ph[a.id]?.w,h:S.ph[a.id]?.h})),
+            ...S.qs.filter(q=>S.img[q.id]).map(q=>({label:lbl(q)+(fref(q)?' · '+fref(q):''),src:S.img[q.id].src,w:S.img[q.id].w,h:S.img[q.id].h}))],
+    voice:S.voice.map(v=>({time:hm(v.at),text:v.t,mapped:v.map.map(m=>{const q=S.qs.find(x=>x.id===m.id);return {label:fref(q)||lbl(q),ok:m.a==='ok'}}),conf:T('confirmed_by',{a:v.map.filter(m=>S.vv[m.id]).length,b:v.map.length,n:u.name})})),
+    notChecked:ncList(),
+    L:{title:T('rep_title').toUpperCase(),trade_in:T('trade_in'),no:T('no'),inspected_by:T('inspected_by').toUpperCase(),next_action:T('next_action'),est_cost:T('est_cost'),checked:T('checked'),
+       findings:T('findings'),type:T('type'),finding:T('finding'),origin:T('origin'),est:T('est'),total:T('total'),no_findings:T('no_findings'),cost_note:T('cost_note'),
+       common:T('common'),who:T('who'),obd:T('obd'),obd_none:T('obd_none'),obd_ready:T('obd_ready'),obd_code:T('obd_code'),obd_desc:T('obd_desc'),reason:T('reason'),noscan:T('r_noscan'),problem:T('problem'),notices:T('notices'),typ_cost:T('typ_cost'),result:T('result'),checklist:T('checklist'),section:T('section'),check:T('check'),result_s:T('result_s'),note:T('note'),legend:T('legend'),
+       photos:T('photos'),missing:T('missing_angle'),voice_notes:T('voice_notes'),voice_note:T('voice_note'),mapped:T('mapped'),ok:T('res_ok'),nok:T('res_nok'),not_checked:T('not_checked'),mech_check:T('mech_check'),disclaimer:T('disclaimer'),
+       signoff:T('signoff'),salesperson:T('salesperson'),mech_review:T('mech_review'),signed_dig:T('signed_dig'),name:T('name'),date:T('date'),student:T('student'),page:T('page')}};
+}
+
+/* PDF EXPORT */
+let FONTS;
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function loadFonts(){
+  if(FONTS!==undefined)return FONTS;
+  try{const f=await Promise.all(['Barlow-Regular','Barlow-SemiBold','BarlowCondensed-ExtraBoldItalic'].map(n=>fetch('fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})));
+    FONTS={regular:b64(f[0]),semi:b64(f[1]),cond:b64(f[2])}}catch(e){FONTS=null}
+  return FONTS;
+}
+const loadJS=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+async function exportPDF(msgId){
+  const msg=t=>{const m=document.getElementById(msgId);if(m)m.textContent=t};
+  msg(T('making'));
+  try{
+    if(!window.jspdf){await loadJS('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}
+    if(!window.jspdf.jsPDF.API.autoTable){await loadJS('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js')}
+    if(!window.buildReportPDF)await loadJS('pdf.js');
+  }catch(e){msg(T('pdf_load'));return}
+  const data=reportData();
+  const doc=window.buildReportPDF(data,await loadFonts(),LOGO);
+  const blob=doc.output('blob');
+  const name=(fi()?'Kamux_Tarkastus_':'Kamux_Inspection_')+data.car.plate+'_'+new Date(S.end).toISOString().slice(0,10)+'.pdf';
+  if(DL){
+    try{await DL.save({filename:name,data:blob});msg(T('pdf_saved')+name)}
+    catch(e){const c=e&&e.code;msg(c==='declined'?T('pdf_cancel'):c==='rate_limited'?T('pdf_busy'):c==='host_unavailable'?T('pdf_host'):T('pdf_na'))}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    msg(T('pdf_dl')+name);
+  }
+}
+
+function render(){
+  clearInterval(tick);who();
+  document.body.classList.toggle('green',!S.user);document.querySelector('.top').hidden=!S.user;
+  if(!S.user&&S.screen!=='login')S.screen='login';
+  ({login:renderLogin,start:renderStart,check:()=>{renderCheck();tick=setInterval(updTimer,1000)},result:renderResult,report:renderReport})[S.screen]();
+  bindLang();
+  const top=document.querySelector('.top');document.documentElement.style.setProperty('--hh',(top.hidden?0:top.offsetHeight)+'px');
+}
+document.addEventListener('touchstart',()=>{},{passive:true});
+window.addEventListener('resize',()=>{const top=document.querySelector('.top');document.documentElement.style.setProperty('--hh',(top.hidden?0:top.offsetHeight)+'px')});
+document.documentElement.lang=LANG;
+try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
