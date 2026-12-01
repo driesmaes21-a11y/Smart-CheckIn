@@ -27,7 +27,9 @@ Model questions come from Kamux's own defect database (in the real tool; in the 
 - The PDF report's look stays as it is; redesign scope is the app UI only.
 
 ## Brand Commitments
-- Kamux house style is binding: Kamux dark green (#005834), lime (#a7d500), Barlow and Barlow Condensed (italic caps for headings), Kamux logo and app icons in the repo.
+- App UI follows Apple's iOS design language (Human Interface Guidelines), chosen by the user on 2026-12-01: system font, iOS components, light and dark appearance.
+- Kamux identity in the app: Kamux logo and app icons, Kamux green (#005834) as the tint in light mode, Kamux lime (#a7d500) as the tint in dark mode.
+- The PDF report keeps the Kamux report look (dark green, lime, Barlow).
 - Voice: calm, practical tool for a non-technical salesperson.
 
 ## Evidence on Hand

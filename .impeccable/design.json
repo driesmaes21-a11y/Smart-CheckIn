@@ -1,61 +1,102 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T13:30:00Z",
+  "generatedAt": "2026-12-01T15:00:00Z",
   "title": "Design System: Kamux Smart Check-in",
   "extensions": {
     "colorMeta": {
-      "kamux-green": { "role": "primary", "displayName": "Kamux Green", "canonical": "#005834" },
-      "sticker-lime": { "role": "secondary", "displayName": "Sticker Lime", "canonical": "#a7d500" },
-      "lot-ground": { "role": "neutral", "displayName": "Lot Ground", "canonical": "#eef0ec" }
+      "tint-light": {
+        "role": "primary",
+        "displayName": "Kamux Green tint",
+        "canonical": "#005834"
+      },
+      "tint-dark": {
+        "role": "primary",
+        "displayName": "Kamux Lime tint (dark)",
+        "canonical": "#a7d500"
+      },
+      "grouped-bg-light": {
+        "role": "neutral",
+        "displayName": "Grouped Background",
+        "canonical": "#f2f2f7"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Plate", "purpose": "Plate numbers and the verdict." },
-      "body": { "displayName": "Body", "purpose": "Questions, values, buttons." }
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "Screen titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Content and buttons, 17 pt default, scales with iOS Text Size."
+      }
     },
     "shadows": [
-      { "name": "sticker-lift", "value": "0 1px 0 rgba(0,40,20,.06), 0 6px 16px -6px rgba(0,40,20,.22)", "purpose": "Stickers, selected chip, lime buttons." },
-      { "name": "shell", "value": "0 -8px 20px -10px rgba(0,40,20,.45)", "purpose": "Bottom action bar." },
-      { "name": "sheet", "value": "0 -10px 40px rgba(0,0,0,.2)", "purpose": "Voice sheet." }
+      {
+        "name": "control",
+        "value": "0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04)",
+        "purpose": "Selected segment and switch knob."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -10px 40px rgba(0,0,0,.2)",
+        "purpose": "Voice sheet."
+      }
     ],
     "motion": [
-      { "name": "press", "value": "transform 100ms ease-out", "purpose": "Scale to .97 on press." },
-      { "name": "progress", "value": "width 250ms cubic-bezier(.2,.8,.2,1)", "purpose": "Progress track fill." }
+      {
+        "name": "press",
+        "value": "opacity 120ms ease-out",
+        "purpose": "Buttons dim to 60% while pressed."
+      },
+      {
+        "name": "switch",
+        "value": "transform 200ms ease-out",
+        "purpose": "Switch knob."
+      },
+      {
+        "name": "progress",
+        "value": "width 250ms ease-out",
+        "purpose": "Progress view fill."
+      }
     ],
-    "breakpoints": [ { "name": "report-stack", "value": "600px" } ]
+    "breakpoints": [
+      {
+        "name": "report-stack",
+        "value": "600px"
+      }
+    ]
   },
   "components": [
     {
-      "name": "Vehicle Sticker",
-      "kind": "card",
-      "refersTo": "sticker",
-      "description": "The lime sticker that identifies the car.",
-      "html": "<div class=\"ds-stk\"><div class=\"ds-plate\">ETS-625</div><div>Audi A3 Sportback e-tron</div></div>",
-      "css": ".ds-stk{background:#a7d500;color:#004428;border-radius:6px;padding:18px 16px 16px;box-shadow:0 1px 0 rgba(0,40,20,.06),0 6px 16px -6px rgba(0,40,20,.22);font:600 19px Barlow,sans-serif}.ds-plate{font:italic 800 52px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}"
-    },
-    {
-      "name": "Primary Button",
+      "name": "Prominent Button",
       "kind": "button",
-      "refersTo": "button-primary",
+      "refersTo": "button-prominent",
       "description": "Main action of a screen.",
-      "html": "<button class=\"ds-btn\">Start check-in</button>",
-      "css": ".ds-btn{background:#005834;color:#fff;border:0;border-radius:4px;min-height:54px;width:100%;font:600 17px Barlow,sans-serif}"
+      "html": "<button class=\"ds-p\">Start Check-in</button>",
+      "css": ".ds-p{background:#005834;color:#fff;border:0;border-radius:25px;min-height:50px;width:100%;font:600 17px -apple-system,system-ui,sans-serif}"
     },
     {
-      "name": "Answer Group",
+      "name": "Segmented Control",
       "kind": "custom",
-      "description": "OK / Not OK / Can't check, selected fills with state colour.",
-      "html": "<div class=\"ds-ans\"><button class=\"on\">OK</button><button>Not OK</button><button>Can't check</button></div>",
-      "css": ".ds-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ds-ans button{min-height:48px;border:1.5px solid #d6dbd5;border-radius:4px;background:#fff;font:600 15px Barlow,sans-serif}.ds-ans .on{background:#2f7d0c;border-color:#2f7d0c;color:#fff}"
+      "description": "OK / Not OK / Can't check.",
+      "html": "<div class=\"ds-s\"><button class=\"on\">OK</button><button>Not OK</button><button>Can't check</button></div>",
+      "css": ".ds-s{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(118,118,128,.12);border-radius:9px;padding:2px;gap:2px}.ds-s button{border:0;background:none;border-radius:7px;min-height:40px;font:500 15px -apple-system,system-ui,sans-serif}.ds-s .on{background:#fff;color:#1e7b34;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}"
     }
   ],
   "narrative": {
-    "northStar": "The Lot Sticker",
-    "overview": "The lime windscreen sticker every car on a Kamux lot wears becomes the app's one signature: vehicle card, docked progress strip and verdict. Around it, a calm dark green shell and white work cards on a light ground for daylight use.",
-    "keyCharacteristics": ["One sticker per screen", "Dark green shell, light ground", "Condensed italic only for plate, numbers, titles", "Large targets, state shown with colour plus a mark"],
+    "northStar": "A native iPhone tool with a Kamux tint",
+    "overview": "Apple's iOS design language end to end; Kamux appears as the logo and the tint colour.",
+    "keyCharacteristics": [
+      "System font, scales with Text Size",
+      "Light and dark",
+      "44 pt targets"
+    ],
     "rules": [
-      { "name": "The One Sticker Rule", "body": "Lime fields belong to the car or to completion.", "section": "colors" },
-      { "name": "The Risk Only Rule", "body": "Red and orange mean risk or a blocked check.", "section": "colors" },
-      { "name": "The Signage Rule", "body": "Condensed italic never on control labels, fields or sentences.", "section": "typography" }
+      {
+        "name": "The Tint Rule",
+        "body": "Kamux green marks what you can tap or what is selected.",
+        "section": "colors"
+      }
     ]
   }
 }
