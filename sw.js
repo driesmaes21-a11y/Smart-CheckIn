@@ -1,6 +1,6 @@
 /* Offline cache for the standalone (home screen) version. Not used inside the Claude artifact. */
-const CACHE='sci-v2';
-const FILES=['./','./index.html','./pdf.js','./manifest.json','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png',
+const CACHE='sci-v3';
+const FILES=['./','./index.html','./pdf.js','./manifest.json','./icons/icon-32.png','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png',
  './fonts/Barlow-Regular.ttf','./fonts/Barlow-SemiBold.ttf','./fonts/BarlowCondensed-ExtraBoldItalic.ttf',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
