@@ -5,7 +5,8 @@
    profiles: common problems per model family (matched on make, VIN model code and model year)
    vehicles: the demo cars (registration data + which profile they use)
    wmi:      World Manufacturer Identifier table for decoding the first 3 characters of a VIN
-   vagModel: Volkswagen Group model codes (VIN characters 7 and 8) */
+   families: model codes per manufacturer and whether the VIN records the model year
+   countries: country of manufacture from the first two VIN characters */
 window.KMX_DB={
 version:'demo-2026-12',
 profiles:[
@@ -281,5 +282,25 @@ vehicles:[
  }
 ],
 wmi:{WAU:'Audi',WA1:'Audi',TRU:'Audi',WUA:'Audi',WVW:'Volkswagen',WVG:'Volkswagen',WV1:'Volkswagen',WV2:'Volkswagen',WV3:'Volkswagen',TMB:'Škoda',VSS:'SEAT',VS6:'Cupra',WP0:'Porsche',WP1:'Porsche',WBA:'BMW',WBS:'BMW',WBY:'BMW',WMW:'MINI',WDB:'Mercedes-Benz',WDD:'Mercedes-Benz',WDC:'Mercedes-Benz',W1K:'Mercedes-Benz',W1N:'Mercedes-Benz',W1V:'Mercedes-Benz',WME:'smart',W0L:'Opel',W0V:'Opel',WF0:'Ford',WF1:'Ford',VF1:'Renault',VF3:'Peugeot',VR3:'Peugeot',VF7:'Citroën',VR7:'Citroën',VXK:'Opel',ZFA:'Fiat',ZAR:'Alfa Romeo',ZFF:'Ferrari',YV1:'Volvo',YV4:'Volvo',YV2:'Volvo',YSM:'Polestar',LPS:'Polestar',YS3:'Saab',SAL:'Land Rover',SAJ:'Jaguar',SJN:'Nissan',JN1:'Nissan',VSK:'Nissan',SB1:'Toyota',JTD:'Toyota',JTM:'Toyota',JTN:'Toyota',VNK:'Toyota',NMT:'Toyota',JMZ:'Mazda',JM1:'Mazda',JHM:'Honda',SHH:'Honda',KMH:'Hyundai',TMA:'Hyundai',KNA:'Kia',KNE:'Kia',U5Y:'Kia',TSM:'Suzuki',JS1:'Suzuki',JF1:'Subaru',JMB:'Mitsubishi',XP7:'Tesla',LRW:'Tesla','5YJ':'Tesla','7SA':'Tesla',LVS:'Ford',UU1:'Dacia',VGA:'Alpine'},
-vagModel:{'8V':'A3 (8V)','8Y':'A3 (8Y)','8X':'A1 (8X)',GB:'A1 (GB)','8W':'A4 (B9)','8K':'A4 (B8)',F3:'Q3 (F3)','8U':'Q3 (8U)',FY:'Q5 (FY)','8R':'Q5 (8R)','4G':'A6 (C7)','4A':'A6 (C8)',GE:'e-tron',AU:'Golf 7','5G':'Golf 7',CD:'Golf 8','1K':'Golf 5/6','3G':'Passat (B8)','3C':'Passat (B6/B7)',AW:'Polo (AW)','6R':'Polo (6R)','5N':'Tiguan (5N)',AD:'Tiguan (AD)',E1:'ID.3',E2:'ID.4','5E':'Octavia (5E)',NX:'Octavia (NX)','3V':'Superb (3V)',NS:'Kodiaq',NU:'Karoq',KF:'Leon (KL)','5F':'Leon (5F)'}
+/* model codes per manufacturer family. pos = [from, to) character positions of the model code in the VIN (0-based).
+   year: true when this family records the model year in character 10 of European VINs; Mercedes, Renault, PSA, Fiat,
+   Ford and Opel do not, so no year is read from their European VINs. */
+families:[
+ {id:'vag',wmi:['WAU','WA1','TRU','WUA','WVW','WVG','WV1','WV2','WV3','TMB','VSS','VS6'],pos:[6,8],year:true,models:{'8L':'A3 (8L)','8P':'A3 (8P)','8V':'A3 (8V)','8X':'A1 (8X)',GB:'A1 (GB)','8K':'A4 (B8)','8W':'A4 (B9)','8T':'A5 (8T)',F5:'A5 (F5)','4F':'A6 (C6)','4G':'A6 (C7)','4H':'A8 (D4)',GA:'Q2','8U':'Q3 (8U)',F3:'Q3 (F3)','8R':'Q5 (8R)',FY:'Q5 (FY)','4L':'Q7 (4L)','4M':'Q7 (4M)','8J':'TT (8J)',GE:'e-tron',FZ:'Q4 e-tron',
+ '1J':'Golf 4','1K':'Golf 5/6','5K':'Golf 6',AU:'Golf 7','5G':'Golf 7',CD:'Golf 8','9N':'Polo (9N)','6R':'Polo (6R)',AW:'Polo (AW)',AA:'up! / Citigo / Mii','13':'Scirocco','3C':'Passat (B6/B7)','3G':'Passat (B8)','3H':'Arteon','1T':'Touran (1T)','5T':'Touran (5T)','7N':'Sharan','5N':'Tiguan (5N)',AD:'Tiguan (AD)',A1:'T-Roc',C1:'T-Cross','7P':'Touareg (7P)',CR:'Touareg (CR)','2K':'Caddy','2H':'Amarok',E1:'ID.3',E2:'ID.4',
+ '5J':'Fabia (5J)',NJ:'Fabia (NJ)',PJ:'Fabia (PJ)','1Z':'Octavia (1Z)',NE:'Octavia (5E)',NX:'Octavia (NX)','3T':'Superb (3T)',NP:'Superb (3V)','5L':'Yeti',NH:'Rapid',NU:'Karoq',NS:'Kodiaq',
+ '1P':'León (1P)','5F':'León (5F)',KL:'León (KL)','5P':'Altea',KJ:'Ibiza / Arona (KJ)'}},
+ {id:'mercedes',wmi:['WDB','WDD','WDC','WDF','W1K','W1N','W1V','W1T'],pos:[3,6],year:false,models:{'169':'A-Class (W169)','176':'A-Class (W176)','177':'A-Class (W177)','245':'B-Class (W245)','246':'B-Class (W246)','247':'B-Class / GLA (W247 / H247)','117':'CLA (C117)','118':'CLA (C118)','156':'GLA (X156)',
+ '204':'C-Class (W204)','205':'C-Class (W205)','206':'C-Class (W206)','211':'E-Class (W211)','212':'E-Class (W212)','213':'E-Class (W213)','214':'E-Class (W214)','218':'CLS (C218)','257':'CLS (C257)',
+ '221':'S-Class (W221)','222':'S-Class (W222)','223':'S-Class (W223)','164':'M-Class (W164)','166':'M-Class / GLE (W166)','167':'GLE (V167)','292':'GLE Coupé (C292)','253':'GLC (X253)','254':'GLC (X254)',
+ '463':'G-Class (W463)','172':'SLK / SLC (R172)','190':'AMG GT (C190)','293':'EQC (N293)','243':'EQA (H243)','295':'EQE (V295)','297':'EQS (V297)','639':'Vito / Viano (W639)','447':'Vito / V-Class (W447)','906':'Sprinter (906)','907':'Sprinter (907)'}},
+ {id:'tesla',wmi:['5YJ','7SA','LRW','XP7'],pos:[3,4],year:true,models:{S:'Model S','3':'Model 3',X:'Model X',Y:'Model Y'}},
+ {id:'year-only',wmi:['WBA','WBS','WBY','WMW','YV1','YV2','YV4','YSM','LPS','WP0','WP1','KMH','TMA','KNA','KNE','U5Y'],year:true}
+],
+/* country of manufacture from the first two VIN characters (ISO 3780 ranges, main ones only).
+   wmiCountry overrides the range for manufacturers whose code sits outside their country's range. */
+wmiCountry:{XP7:'Germany',LRW:'China',SB1:'United Kingdom',VNK:'France',NMT:'Turkey'},
+countries:[['W','W','Germany'],['VF','VR','France'],['VS','VW','Spain'],['VA','VE','Austria'],['ZA','ZR','Italy'],['YS','YW','Sweden'],['YF','YK','Finland'],['YA','YE','Belgium'],
+ ['TJ','TP','Czech Republic'],['TR','TV','Hungary'],['U5','U7','Slovakia'],['SA','SM','United Kingdom'],['SU','SZ','Poland'],['NL','NR','Turkey'],['J','J','Japan'],['KL','KR','South Korea'],['L','L','China'],
+ ['1','1','United States'],['4','5','United States'],['2','2','Canada'],['3A','3W','Mexico']]
 };
