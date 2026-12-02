@@ -41,6 +41,8 @@
         doc.setFillColor(...GREY);doc.rect(M,y,cw,ch,'F');
         if(p.src){try{const k=Math.min(cw/p.w,ch/p.h),iw=p.w*k,ih=p.h*k;doc.addImage(p.src,'JPEG',M+(cw-iw)/2,y+(ch-ih)/2,iw,ih)}catch(e){}}
         font('b',10,INK);doc.text(p.label,M,y+ch+5);
+        /* what the photo shows: OK evidence, a fault, or not fully checked */
+        if(p.note){font('n',9,p.tone==='nok'?RED:p.tone==='ok'?OK:ORA);doc.text(doc.splitTextToSize(p.note,CW)[0],M,y+ch+10);y+=5}
         y+=ch+12;
       });
     };
