@@ -144,6 +144,8 @@ Two layers, as in Apple's Liquid Glass model. The content layer is flat: opaque 
 - **Feedback:** section headers show "x of n" and a green check when complete; completing a section shows a glass HUD for 1.8s; the chosen segment pops; OBD and PDF show an activity indicator.
 - **History:** a grouped list (risk dot, plate, car, date, mileage, risk level, chevron); recent items on the start screen; empty state with an icon and one action; destructive actions are plain red buttons with a confirmation.
 - **Photo viewer:** full-screen black viewer with Close, title, and a bottom bar with Retake, Mark Up and Delete. Delete shows an Undo toast for 5 seconds. Mark Up offers Pen and Circle in system red (#ff3b30) plus Undo; Done burns the marks into the photo.
+- **VIN scanner:** a scan button inside the right edge of the plate/VIN field opens a full-screen camera with a 4.6:1 frame and a dimmed surround. Status text in Kamux lime under the frame; on a hit the frame turns lime, the camera pauses and a floating sheet shows the VIN in SF Mono (editable) with the decoded make and model year, plus Use This VIN and Scan Again.
+- **Decoded-VIN notice:** for a VIN outside the demo database, an info panel (fill background, info icon) inside the vehicle card explains what was decoded and which demo profile applies, with an optional online lookup button and its source line.
 - **Verdict cell:** state-tinted header with a large title, then the next action and the totals.
 
 ## Do's and Don'ts

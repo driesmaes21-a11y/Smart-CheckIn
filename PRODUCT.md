@@ -23,6 +23,8 @@ Model questions come from Kamux's own defect database (in the real tool; in the 
 ## Capabilities and Constraints
 - Single static `index.html` (HTML/CSS/JS inline), `pdf.js`, service worker `sw.js`, `manifest.json`. Hosted on GitHub Pages from `main`. No build step.
 - All current functions must keep working: login (demo accounts), plate/km entry, OBD read, checklist with standard/model/km questions, photos, voice notes (speech recognition, English), not-checked and missing-photo review, sign-off, report screen, PDF export.
+- Vehicle data comes from `demo-db.js`, a demo database standing in for Kamux's own database: model profiles with common problems (matched on make, VIN model code and model year), the 3 demo vehicles, and VIN decoding tables. All of it is example data.
+- VIN entry: typed, or scanned with the camera (barcode via ZXing, printed VIN via Tesseract OCR, both loaded from jsDelivr on first use). A VIN outside the demo database is decoded offline; an optional online lookup uses NHTSA vPIC (free, US government; sends the VIN to that service; limited detail for European cars). No free European VIN database without registration was found (December 2026).
 - Languages: English and Finnish (EN/FI toggle) must both stay supported.
 - The PDF report's look stays as it is; redesign scope is the app UI only.
 

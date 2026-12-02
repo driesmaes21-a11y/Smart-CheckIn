@@ -393,6 +393,36 @@ button.ang{font:inherit;color:var(--label);font-size:.765rem;font-weight:500;min
 .undo{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:var(--glass-shadow),inset 0 .5px 0 var(--glass-edge);font-weight:500;animation:pop-in 200ms ease-out}
 .undo button{background:none;color:var(--tint);font-weight:600}
 @media (prefers-reduced-motion:reduce){.viewer,.undo{animation:none}}
+
+/* ---- VIN scanner ---- */
+.sfield{position:relative;flex:1;display:flex}
+.sfield input{flex:1;padding-right:52px}
+.scanb{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;background:none;color:var(--tint);display:grid;place-items:center}
+.scanb .sy{width:24px;height:24px}
+.scanb:active{transform:translateY(-50%) scale(.92)}
+.vinfo{display:flex;gap:10px;align-items:flex-start;background:var(--fill);border-radius:10px;padding:12px;margin:4px 0 10px;font-size:.882rem;line-height:1.35}
+.vinfo > .sy{width:20px;height:20px;color:var(--tint);flex:none;margin-top:1px}
+.vinfo p{margin:6px 0 0}
+.vinfo .kv{margin-top:8px}
+.vinfo .note{margin-top:8px}
+.lime.sm{width:auto;min-height:44px;padding:0 16px;margin-top:10px;font-size:.882rem}
+.scanner{position:fixed;inset:0;z-index:14;background:#000;color:#fff;animation:v-in 220ms ease-out}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanner .vtop{position:absolute;top:0;left:0;right:0;z-index:2;padding:calc(6px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.sframe{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.sframe i{width:min(88vw,540px);aspect-ratio:4.6/1;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5),inset 0 0 0 3px #fff;transition:box-shadow 200ms ease-out}
+.sframe.hit i{box-shadow:0 0 0 100vmax rgba(0,0,0,.6),inset 0 0 0 4px #a7d500}
+.sbot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:24px 24px calc(24px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.shint{margin:0 auto 8px;max-width:30em;font-size:.941rem}
+.sstat{margin:0;font-weight:600;color:#a7d500;min-height:1.3em}
+.sres{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;max-width:560px;margin:0 auto;background:var(--cell);color:var(--label);border-radius:28px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop-in 220ms cubic-bezier(.2,.8,.2,1)}
+.sres-t{display:flex;align-items:center;gap:8px;font-size:1.06rem}
+.sres-t .sy{width:22px;height:22px;color:var(--green)}
+.vinin{font:600 1.15rem ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.sdec{margin:8px 0 0;text-align:center}
+.sres .btns{margin-top:14px}
+.sres .btns > button:not(.primary){background:transparent}
+@media (prefers-reduced-motion:reduce){.scanner,.sres{animation:none}}
 </style>
 </head>
 <body>
@@ -405,6 +435,7 @@ button.ang{font:inherit;color:var(--label);font-size:.765rem;font-weight:500;min
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
 <script src="pdf.js" defer></script>
+<script src="demo-db.js"></script>
 <script>
 {
 const LOGO=document.querySelector('.top img').src;
@@ -433,37 +464,9 @@ const KM=[
  {k:'oil',min:200000,sec:'Engine bay',t:'Is the engine free of oily residue around the top and sides?',how:'Look with a torch. Take a photo if you see wet or dark oily patches.',cat:'technical',cost:[150,1200],photo:true}
 ];
 /* issues: shown as questions (top by weight). more: other common problems passed on to the mechanic */
-const CARS=[
- {plate:'ETS-625',vin:'WAUZZZ8V1GA015268',name:'Audi A3 Sportback e-tron',year:2015,engine:'1.4 TFSI e-tron, plug-in hybrid',power:'110 kW',gear:'S tronic automatic',drive:'FWD',manual:false,km:174000,key:'Audi 1.4 TFSI e-tron',
-  voice:'Ready came on with no hybrid warning. Charging starts fine. Pulls away with a slight judder. No warning lights. Small scratch on the rear bumper.',
-  issues:[
-  {k:'etron-sys',w:9,p:'Hybrid system / HV battery fault',sym:'Hybrid warning or very low electric range',sec:'Interior',t:'After start-up, does the car switch to ready without a hybrid system warning, and does it show an electric range?',how:'Start the car and check the instrument panel. Take a photo of the range display.',cat:'technical',cost:[800,4000],photo:true},
-  {k:'etron-charge',w:8,p:'Charging socket / charging cable fault',sym:'Charging does not start, flap or socket damaged',sec:'Exterior',t:'Does charging start when you plug in the charging cable, and is the charging socket undamaged?',how:'Plug in the cable at the showroom charger for one minute. Check that the charging light comes on.',cat:'technical',cost:[200,1200]},
-  {k:'stronic',w:7,p:'S tronic gearbox judder',sym:'Shudder or jerk when pulling away',sec:'Test drive',t:'Does the car pull away smoothly, without shuddering or jerking?',how:'Drive off gently 3 times, once in petrol mode if possible.',cat:'technical',cost:[800,2500]},
-  {k:'coolant',w:5,p:'Coolant pump / thermostat leak',sym:'Low coolant, pink crust near hoses',sec:'Engine bay',t:'Is the coolant at or above MIN, with no pink or white crust near the hoses?',how:'Check the coolant tank with a cold engine. Take a photo.',cat:'technical',cost:[250,700],photo:true}],
-  more:[{p:'Carbon deposits (direct injection)',sym:'Rough idle, misfires when cold',cost:[300,900]}],
-  obd:{codes:[],ready:[4,6]}},
- {plate:'SRA-461',vin:'WVWZZZAUZFP579141',name:'Volkswagen Golf 1.4 TSI',year:2015,engine:'1.4 TSI, petrol',power:'103 kW',gear:'Not on registration document',manual:null,km:null,key:'VW 1.4 TSI (103 kW)',
-  insp:'19.10.2026, Seinäjoen Autokatsastus',status:'Taken off the road (sales stock)',
-  voice:'Coolant is fine. There is a rattle when lifting off the throttle. Engine runs smoothly at steady speed. Tyres are fine. Service book is present.',
-  issues:[
-  {k:'coolant',w:8,p:'Coolant leak (pump / thermostat housing)',sym:'Low coolant, pink or white crust',sec:'Engine bay',t:'Is the coolant at or above MIN, with no pink or white crust near the hoses?',how:'Check the coolant tank with a cold engine. Take a photo.',cat:'technical',cost:[250,700],photo:true},
-  {k:'wastegate',w:7,p:'Turbo wastegate rattle',sym:'Rattle when lifting off the throttle',sec:'Test drive',t:'When you lift off the accelerator at low speed, is the engine bay free of a metallic rattle?',how:'Accelerate gently to 40 km/h, then lift off. Listen with the window open.',cat:'technical',cost:[400,1500]},
-  {k:'act',w:6,p:'Cylinder deactivation (ACT) roughness',sym:'Shaking at steady low speed',sec:'Test drive',t:'Does the engine run smoothly at a steady 50–70 km/h, without shaking or juddering?',how:'Hold a steady speed on a flat road for 20 seconds.',cat:'technical',cost:[300,1200]},
-  {k:'belt',w:5,p:'Timing belt / water pump due',sym:'No belt change in service history',sec:'Documents',t:'Is there proof that the timing belt and water pump were replaced?',how:'Look for an invoice or a stamp in the service book. No proof means: treat as not done.',cat:'technical',cost:[500,900]}],
-  more:[{p:'Carbon deposits (direct injection)',sym:'Rough idle, misfires when cold',cost:[300,900]}],
-  obd:{codes:[['P0299','Turbocharger underboost','Turboahtimen alipaine (ahtopaine liian matala)',[300,1500]]],ready:[6,6]}},
- {plate:'YNB-113',vin:'YSMVSEGE1PL157998',name:'Polestar 2',year:2023,engine:'Electric, 78 kWh battery',gear:'Automatic (EV)',manual:false,km:69000,key:'Polestar 2 78 kWh',
-  voice:'The screen comes on with no 12 volt warning. Charging starts. The screen froze once in the map. Front tyres have worn inner edges. No strange noises.',
-  issues:[
-  {k:'12v',w:9,p:'Weak 12 V battery',sym:'Car does not wake up, 12 V warning',sec:'Interior',t:'Does the car wake up and the centre screen start without a 12 V battery warning?',how:'Sit in, press the brake and wait 10 seconds. Take a photo of the screen.',cat:'technical',cost:[200,450],photo:true},
-  {k:'hv-ev',w:8,p:'HV battery / charging fault',sym:'Battery or charging warning, charging does not start',sec:'Exterior',t:'Is there no battery or charging warning, and does charging start when you plug in?',how:'Plug in at the showroom charger for one minute. Note the charge level shown.',cat:'technical',cost:[500,8000]},
-  {k:'sw',w:7,p:'Infotainment / software fault',sym:'Screen freezes or restarts, update error',sec:'Interior',t:'Does the centre screen respond normally, without freezing, restarting or an update error?',how:'Open the map, the camera and the settings menu once each.',cat:'info',cost:[0,300]},
-  {k:'tyre-inner',w:6,p:'Heavy tyre wear (EV weight)',sym:'Inner edges of tyres worn',sec:'Exterior',t:'Are the inner edges of the front tyres free of heavy wear?',how:'Turn the steering fully and look at the inner edge of both front tyres. Take a photo.',cat:'safety',cost:[400,1000],photo:true},
-  {k:'brakes-ev',w:5,p:'Brake disc corrosion (regen braking)',sym:'Grinding or pulsing when braking',sec:'Test drive',t:'Do the brakes feel even, with no grinding or pulsing?',how:'EVs brake mostly with the motor, so the discs often rust. Brake firmly twice from 50 km/h.',cat:'safety',cost:[300,800]}],
-  more:[{p:'HV battery state of health',sym:'Range lower than expected for the charge level',cost:[0,8000]}],
-  obd:{codes:[],ready:null}}
-];
+/* vehicles and common problems come from the demo database (demo-db.js), standing in for Kamux's own database */
+const DBX=window.KMX_DB||{profiles:[],vehicles:[],wmi:{},vagModel:{}};
+const CARS=DBX.vehicles.map(v=>{const p=DBX.profiles.find(x=>x.id===v.profile)||{};return {...v,key:p.key,issues:p.issues||[],more:p.more||[],prof:p}});
 /* Demo "AI": keyword rules per checklist item. Specific rules first; generic ones only if nothing specific matched in that sentence. */
 const R=(k,a,re,g)=>({k:[].concat(k),a,re,g});
 const RULES=[
@@ -499,9 +502,9 @@ const RULES=[
 ];
 /* ---------- LANGUAGE ---------- */
 const I18N={
-en:{retake:'Retake',markup:'Mark up',delete_lbl:'Delete',undo:'Undo',photo_deleted:'Photo deleted',pen:'Pen',circle:'Circle',undo_stroke:'Undo last mark',cancel_lbl:'Cancel',view_photo:'View photo',markup_hint:'Draw on the photo to mark damage.',recent:'Recent check-ins',show_all:'Show all',hist_empty:'No check-ins yet',hist_empty_t:'Finished check-ins on this device appear here, so you can open the result again or export the PDF.',hist_note:'Saved on this device only. Demo data.',hist_na:'History is not available in this browser (private mode or storage turned off).',clear_hist:'Clear history',clear_confirm:'Delete all saved check-ins on this device? This cannot be undone.',del_checkin:'Delete check-in',del_confirm:'Delete this check-in from this device? This cannot be undone.',edit_answers:'Edit answers',sec_done:'{s} complete',sec_n:'{d} of {n}',done_lbl:'Done',nav_vehicle:'Vehicle',nav_checklist:'Checklist',nav_result:'Result',nav_report:'Report',nav_start:'Start',history:'History',account:'Account',language:'Language',back:'Back',employee_id:'Employee ID',password:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'Sign In',demo_only:'Demo only, do not use a real password.',fill_demo:'Fill in demo account',
+en:{scan_vin:'Scan VIN',scan_title:'Scan VIN',scan_hint:'Hold the VIN inside the frame: under the windscreen, on the door pillar, or its barcode.',scan_loading:'Starting the camera…',scan_bar:'Looking for the VIN…',scan_ocr:'Reading the text…',scan_found:'VIN found',scan_use:'Use this VIN',scan_again:'Scan again',scan_edit:'Check the VIN and correct it if needed.',scan_denied:'Camera access is not allowed. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_nocam:'No camera available. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_libs:'Text recognition could not load, so only barcodes are read. Check the internet connection.',scan_in_db:'In the demo database',scan_not_db:'Not in the demo database',err_vin_bad:'This is not a valid VIN. Check the number.',vin_decoded:'Not in the demo database. Decoded from the VIN:',vin_profile:'Model-specific checks come from the demo profile “{p}”. A European VIN does not contain the engine, so check that it matches.',vin_noprofile:'There is no demo profile for this model, so the check-in uses the standard checks only.',vin_year:'model year {y} (probable)',vin_unknown_make:'Unknown make ({w})',online_lookup:'Look up online',online_busy:'Looking up…',online_none:'The online database has no extra details for this VIN. That is common for European cars.',online_err:'The online lookup failed. Check the internet connection.',online_src:'Source: NHTSA vPIC, the free vehicle database of the US government. The VIN is sent to this service.',mk:'Make',mdl:'Model',myear:'Model year',plant:'Built in',body_t:'Body',retake:'Retake',markup:'Mark up',delete_lbl:'Delete',undo:'Undo',photo_deleted:'Photo deleted',pen:'Pen',circle:'Circle',undo_stroke:'Undo last mark',cancel_lbl:'Cancel',view_photo:'View photo',markup_hint:'Draw on the photo to mark damage.',recent:'Recent check-ins',show_all:'Show all',hist_empty:'No check-ins yet',hist_empty_t:'Finished check-ins on this device appear here, so you can open the result again or export the PDF.',hist_note:'Saved on this device only. Demo data.',hist_na:'History is not available in this browser (private mode or storage turned off).',clear_hist:'Clear history',clear_confirm:'Delete all saved check-ins on this device? This cannot be undone.',del_checkin:'Delete check-in',del_confirm:'Delete this check-in from this device? This cannot be undone.',edit_answers:'Edit answers',sec_done:'{s} complete',sec_n:'{d} of {n}',done_lbl:'Done',nav_vehicle:'Vehicle',nav_checklist:'Checklist',nav_result:'Result',nav_report:'Report',nav_start:'Start',history:'History',account:'Account',language:'Language',back:'Back',employee_id:'Employee ID',password:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'Sign In',demo_only:'Demo only, do not use a real password.',fill_demo:'Fill in demo account',
  err_id:'Employee ID not found. Demo: KMX-SP-0417 or KMX-SP-0233.',err_pw:'Enter your password.',forgot_msg:'Ask your showroom manager to reset your password.',sign_out:'Sign out',
- new_checkin:'New trade-in check-in',plate_or_vin:'Licence plate or VIN',search:'Search',plate_ph:'ETS-625 or 17-character VIN',demo_hint:'Demo: tap a plate, or search a VIN such as YSMVSEGE1PL157998.',
+ new_checkin:'New trade-in check-in',plate_or_vin:'Licence plate or VIN',search:'Search',plate_ph:'Plate or VIN',demo_hint:'Demo: tap a plate, or search a VIN such as YSMVSEGE1PL157998.',
  vin:'VIN',year:'Year',engine:'Engine',gearbox:'Gearbox',power:'Power',drive:'Drive',insp:'Last inspection',status:'Status',km_missing:'Mileage is not on the registration document. Enter the odometer reading to start.',mileage:'Mileage',mileage_confirm:'Mileage (confirm)',will_contain:'This check-in will contain:',n_std:'standard',n_model:'model-specific',n_km:'mileage',n_photo:'photos',start:'Start check-in',
  err_vin_ioq:'A VIN never contains the letters I, O or Q. Check the number.',err_vin_nf:'VIN not found. The demo only knows the 3 example cars.',err_vin_len:'A VIN has 17 characters. You entered {n}.',err_plate:'Plate not found. The demo only knows the 3 example cars.',
  tag_std:'Standard',tag_model:'Known issue',tag_km:'Mileage check',photo:'Photo',answered:'{d} of {n} answered',drafts:'{n} voice drafts to review',sorted:'Model checks sorted by risk',
@@ -533,9 +536,9 @@ en:{retake:'Retake',markup:'Mark up',delete_lbl:'Delete',undo:'Undo',photo_delet
  missing_angle:'missing',other_photos:'Other photos',photos_missing_why:'Standard photos missing',
  foot:"Student concept by BIPKamux-2 (SEAMK BIP 2026). Example data, not an official Kamux tool. In the real tool, vehicle data come from the plate lookup and the model questions from Kamux's own defect database.",
  min:'min',s:'s',SAFETY:'Safety',TECHNICAL:'Technical',COSMETIC:'Cosmetic',INFO:'Customer info',Documents:'Documents',Exterior:'Exterior',Interior:'Interior','Engine bay':'Engine bay','Test drive':'Test drive',Photos:'Photos'},
-fi:{retake:'Ota uudelleen',markup:'Merkitse',delete_lbl:'Poista',undo:'Kumoa',photo_deleted:'Kuva poistettu',pen:'Kynä',circle:'Ympyrä',undo_stroke:'Kumoa viimeisin merkintä',cancel_lbl:'Peruuta',view_photo:'Näytä kuva',markup_hint:'Piirrä kuvaan merkitäksesi vaurion.',recent:'Viimeisimmät tarkastukset',show_all:'Näytä kaikki',hist_empty:'Ei tarkastuksia vielä',hist_empty_t:'Valmiit tarkastukset näkyvät täällä, joten voit avata tuloksen uudelleen tai viedä PDF:n.',hist_note:'Tallennettu vain tälle laitteelle. Demotietoja.',hist_na:'Historia ei ole käytettävissä tässä selaimessa (yksityinen tila tai tallennus pois päältä).',clear_hist:'Tyhjennä historia',clear_confirm:'Poistetaanko kaikki tallennetut tarkastukset tältä laitteelta? Tätä ei voi perua.',del_checkin:'Poista tarkastus',del_confirm:'Poistetaanko tämä tarkastus tältä laitteelta? Tätä ei voi perua.',edit_answers:'Muokkaa vastauksia',sec_done:'{s} valmis',sec_n:'{d}/{n}',done_lbl:'Valmis',nav_vehicle:'Ajoneuvo',nav_checklist:'Tarkastuslista',nav_result:'Tulos',nav_report:'Raportti',nav_start:'Aloitus',history:'Historia',account:'Tili',language:'Kieli',back:'Takaisin',employee_id:'Työntekijätunnus',password:'Salasana',remember:'Muista minut',forgot:'Unohtuiko salasana?',signin:'Kirjaudu',demo_only:'Vain demo, älä käytä oikeaa salasanaa.',fill_demo:'Täytä demotili',
+fi:{scan_vin:'Skannaa VIN',scan_title:'Skannaa VIN',scan_hint:'Pidä VIN kehyksen sisällä: tuulilasin alla, ovenpielessä tai sen viivakoodi.',scan_loading:'Käynnistetään kameraa…',scan_bar:'Etsitään VIN-numeroa…',scan_ocr:'Luetaan tekstiä…',scan_found:'VIN löytyi',scan_use:'Käytä tätä VIN-numeroa',scan_again:'Skannaa uudelleen',scan_edit:'Tarkista VIN ja korjaa tarvittaessa.',scan_denied:'Kameran käyttöä ei sallittu. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_nocam:'Kameraa ei ole käytettävissä. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_libs:'Tekstintunnistusta ei voitu ladata, joten vain viivakoodit luetaan. Tarkista internetyhteys.',scan_in_db:'Demotietokannassa',scan_not_db:'Ei demotietokannassa',err_vin_bad:'Tämä ei ole kelvollinen VIN. Tarkista numero.',vin_decoded:'Ei demotietokannassa. VIN-numerosta purettu:',vin_profile:'Mallikohtaiset tarkastukset tulevat demoprofiilista ”{p}”. Eurooppalainen VIN ei kerro moottoria, joten tarkista että se täsmää.',vin_noprofile:'Tälle mallille ei ole demoprofiilia, joten tarkastus käyttää vain vakiotarkastuksia.',vin_year:'mallivuosi {y} (todennäköinen)',vin_unknown_make:'Tuntematon merkki ({w})',online_lookup:'Hae verkosta',online_busy:'Haetaan…',online_none:'Verkkotietokannassa ei ole lisätietoja tälle VIN-numerolle. Tämä on tavallista eurooppalaisille autoille.',online_err:'Verkkohaku epäonnistui. Tarkista internetyhteys.',online_src:'Lähde: NHTSA vPIC, Yhdysvaltain hallinnon maksuton ajoneuvotietokanta. VIN lähetetään tähän palveluun.',mk:'Merkki',mdl:'Malli',myear:'Mallivuosi',plant:'Valmistusmaa',body_t:'Kori',retake:'Ota uudelleen',markup:'Merkitse',delete_lbl:'Poista',undo:'Kumoa',photo_deleted:'Kuva poistettu',pen:'Kynä',circle:'Ympyrä',undo_stroke:'Kumoa viimeisin merkintä',cancel_lbl:'Peruuta',view_photo:'Näytä kuva',markup_hint:'Piirrä kuvaan merkitäksesi vaurion.',recent:'Viimeisimmät tarkastukset',show_all:'Näytä kaikki',hist_empty:'Ei tarkastuksia vielä',hist_empty_t:'Valmiit tarkastukset näkyvät täällä, joten voit avata tuloksen uudelleen tai viedä PDF:n.',hist_note:'Tallennettu vain tälle laitteelle. Demotietoja.',hist_na:'Historia ei ole käytettävissä tässä selaimessa (yksityinen tila tai tallennus pois päältä).',clear_hist:'Tyhjennä historia',clear_confirm:'Poistetaanko kaikki tallennetut tarkastukset tältä laitteelta? Tätä ei voi perua.',del_checkin:'Poista tarkastus',del_confirm:'Poistetaanko tämä tarkastus tältä laitteelta? Tätä ei voi perua.',edit_answers:'Muokkaa vastauksia',sec_done:'{s} valmis',sec_n:'{d}/{n}',done_lbl:'Valmis',nav_vehicle:'Ajoneuvo',nav_checklist:'Tarkastuslista',nav_result:'Tulos',nav_report:'Raportti',nav_start:'Aloitus',history:'Historia',account:'Tili',language:'Kieli',back:'Takaisin',employee_id:'Työntekijätunnus',password:'Salasana',remember:'Muista minut',forgot:'Unohtuiko salasana?',signin:'Kirjaudu',demo_only:'Vain demo, älä käytä oikeaa salasanaa.',fill_demo:'Täytä demotili',
  err_id:'Työntekijätunnusta ei löytynyt. Demo: KMX-SP-0417 tai KMX-SP-0233.',err_pw:'Anna salasana.',forgot_msg:'Pyydä myymäläpäällikköä nollaamaan salasanasi.',sign_out:'Kirjaudu ulos',
- new_checkin:'Uusi vaihtoautotarkastus',plate_or_vin:'Rekisterinumero tai VIN',search:'Hae',plate_ph:'ETS-625 tai 17-merkkinen VIN',demo_hint:'Demo: valitse rekisterinumero tai hae VIN, esim. YSMVSEGE1PL157998.',
+ new_checkin:'Uusi vaihtoautotarkastus',plate_or_vin:'Rekisterinumero tai VIN',search:'Hae',plate_ph:'Rekisterinumero tai VIN',demo_hint:'Demo: valitse rekisterinumero tai hae VIN, esim. YSMVSEGE1PL157998.',
  vin:'VIN',year:'Vuosimalli',engine:'Moottori',gearbox:'Vaihteisto',power:'Teho',drive:'Vetotapa',insp:'Viimeisin katsastus',status:'Tila',km_missing:'Mittarilukema ei näy rekisteröintitodistuksessa. Syötä mittarilukema aloittaaksesi.',mileage:'Mittarilukema',mileage_confirm:'Mittarilukema (vahvista)',will_contain:'Tarkastus sisältää:',n_std:'vakio',n_model:'mallikohtaista',n_km:'mittarilukeman mukaan',n_photo:'kuvaa',start:'Aloita tarkastus',
  err_vin_ioq:'VIN ei koskaan sisällä kirjaimia I, O tai Q. Tarkista numero.',err_vin_nf:'VIN-numeroa ei löytynyt. Demo tuntee vain 3 esimerkkiautoa.',err_vin_len:'VIN-numerossa on 17 merkkiä. Annoit {n}.',err_plate:'Rekisterinumeroa ei löytynyt. Demo tuntee vain 3 esimerkkiautoa.',
  tag_std:'Vakio',tag_model:'Tunnettu vika',tag_km:'Mittarilukematarkastus',photo:'Kuva',answered:'{d}/{n} vastattu',drafts:'{n} puheluonnosta tarkistettavana',sorted:'Mallikohtaiset riskijärjestyksessä',
@@ -651,6 +654,9 @@ function toJpeg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
 /* symbol-style icons drawn for this app (SF Symbols may not be used on the web) */
 const SY=(d,f)=>`<svg class="sy" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={
+ scan:SY('<path d="M4 8.5V6A2 2 0 0 1 6 4h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M8 9v6M11 9v6M13.5 9v6M16 9v6"/>'),
+ info:SY('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'),
+ globe:SY('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>'),
  check:SY('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
  checkc:SY('<circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3" stroke="var(--on-fill,#fff)"/>',1),
  clock:SY('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
@@ -765,13 +771,13 @@ function renderStart(){
   <h1 class="lt">${T('new_checkin')}</h1>
   <div class="card">
     <label class="f" for="plate" style="margin-top:0">${T('plate_or_vin')}</label>
-    <form id="pf" class="exp"><input id="plate" type="text" placeholder="${T('plate_ph')}" autocomplete="off" autocapitalize="characters" value="${esc(S.q||(car?car.plate:''))}"><button class="primary" style="width:auto;min-height:48px" type="submit">${T('search')}</button></form>
+    <form id="pf" class="exp"><div class="sfield"><input id="plate" type="text" placeholder="${T('plate_ph')}" autocomplete="off" autocapitalize="characters" value="${esc(S.q||(car?car.plate:''))}"><button type="button" class="scanb" id="scan" aria-label="${T('scan_vin')}">${ICO.scan}</button></div><button class="primary" style="width:auto;min-height:48px" type="submit">${T('search')}</button></form>
     ${S.perr?`<p class="lerr">${esc(T(S.perr[0],S.perr[1]))}</p>`:''}
     <div class="chips">${CARS.map(c=>`<button class="chip ${car&&car.plate===c.plate?'on':''}" data-plate="${c.plate}">${c.plate}</button>`).join('')}</div>
     <p class="small mut" style="margin:10px 0 0">${T('demo_hint')}</p>
   </div>
   ${car?`<div class="card stkcard">
-    <div class="plate">${esc(car.plate)}</div><div class="carname">${esc(car.name)}</div>
+    <div class="plate">${esc(car.plate)}</div><div class="carname">${esc(car.name)}</div>${car.adhoc?vinInfo(car):''}
     <div class="kv">${carRows(car).map(([k,v])=>`<div class="k">${k}</div><div class="v" style="overflow-wrap:anywhere">${esc(v)}</div>`).join('')}</div>
     <label class="f" for="km">${T('mileage_confirm')}</label><input id="km" type="number" inputmode="numeric" step="1000" placeholder="km" value="${S.km||''}">
     ${S.km?'':`<p class="lerr" id="kmw">${T('km_missing')}</p>`}
@@ -785,6 +791,8 @@ function renderStart(){
   const pl=document.getElementById('plate');
   pl.oninput=()=>{S.q=pl.value};
   document.getElementById('pf').onsubmit=e=>{e.preventDefault();lookup(pl.value)};
+  document.getElementById('scan').onclick=openScanner;
+  const ol=document.getElementById('online');if(ol)ol.onclick=onlineLookup;
   const km=document.getElementById('km');
   if(km)km.oninput=()=>{S.km=Math.max(0,+km.value||0);document.getElementById('mix').innerHTML=mixPills(build(S.car,S.km));document.getElementById('go').disabled=!S.km;const w=document.getElementById('kmw');if(w)w.hidden=!!S.km};
   
@@ -795,8 +803,9 @@ function lookup(v){
   const x=v.replace(/[\s-]/g,'').toUpperCase();S.q=v;
   const c=CARS.find(c=>c.plate.replace('-','')===x||c.vin===x);
   if(c){pick(c.plate);return}
+  if(x.length===17&&validVin(x)){S.car=carFromVin(decodeVin(x));S.km=0;S.q=x;S.perr=null;S.online=null;renderStart();return}
   S.car=null;
-  S.perr=x.length===17?[/[IOQ]/.test(x)?'err_vin_ioq':'err_vin_nf']:x.length>8?['err_vin_len',{n:x.length}]:['err_plate'];
+  S.perr=x.length===17?[/[IOQ]/.test(x)?'err_vin_ioq':'err_vin_bad']:x.length>8?['err_vin_len',{n:x.length}]:['err_plate'];
   renderStart();
 }
 
@@ -1229,6 +1238,117 @@ async function exportPDF2(msgId){
   }
 }
 
+/* VIN: validation, decoding against the demo database, online lookup */
+const VCH='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const validVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v);
+function vinYear(c){const i='ABCDEFGHJKLMNPRSTVWXY123456789'.indexOf(c);if(i<0)return null;let y=1980+i;const max=new Date().getFullYear()+1;while(y+30<=max)y+=30;return y}
+function checkDigitOk(v){const tr={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9},w=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];let s=0;for(let i=0;i<17;i++){const c=v[i];s+=(/\d/.test(c)?+c:tr[c])*w[i]}const r=s%11;return v[8]===(r===10?'X':String(r))}
+const VAG=/^(WAU|WA1|TRU|WUA|WVW|WVG|WV1|WV2|TMB|VSS|VS6)$/;
+function decodeVin(v){
+  const w=v.slice(0,3),make=DBX.wmi[w]||null,year=vinYear(v[9]),model=VAG.test(w)?DBX.vagModel[v.slice(6,8)]||null:null;
+  const profile=DBX.profiles.find(p=>p.wmi.includes(w)&&(!p.modelCodes||p.modelCodes.includes(v.slice(6,8)))&&year&&year>=p.years[0]&&year<=p.years[1])||null;
+  return {vin:v,wmi:w,make,model,year,profile};
+}
+const plausibleVin=v=>validVin(v)&&!!vinYear(v[9])&&(!!DBX.wmi[v.slice(0,3)]||checkDigitOk(v));
+function carFromVin(d){
+  const p=d.profile,make=d.make||T('vin_unknown_make',{w:d.wmi});
+  return {plate:'VIN-'+d.vin.slice(-6),vin:d.vin,name:p?p.make+' '+p.model:[make,d.model].filter(Boolean).join(' '),year:d.year||'',engine:p?p.engine:'',manual:null,km:0,
+    key:p?p.key:[make,d.model].filter(Boolean).join(' '),issues:p?p.issues:[],more:p?p.more:[],obd:{codes:[],ready:null},
+    voice:'Tyres look fine. No warning lights. Small scratch on the rear bumper.',adhoc:true,dec:d};
+}
+function vinInfo(car){
+  const d=car.dec,o=S.online||{},f=o.f;
+  const rows=f?[[T('mk'),f.make],[T('mdl'),f.model],[T('myear'),f.year],[T('engine'),f.engine],[T('body_t'),f.body],[T('plant'),f.plant]].filter(r=>r[1]):[];
+  return `<div class="vinfo">${ICO.info}<div><b>${T('vin_decoded')}</b> ${esc(d.make||T('vin_unknown_make',{w:d.wmi}))}${d.model?' '+esc(d.model):''}${d.year?', '+T('vin_year',{y:d.year}):''}.
+    <p class="small">${d.profile?T('vin_profile',{p:d.profile.make+' '+d.profile.model}):T('vin_noprofile')}</p>
+    ${rows.length?`<div class="kv small">${rows.map(([k,v])=>`<div class="k">${k}</div><div class="v">${esc(v)}</div>`).join('')}</div>`:''}
+    ${o.none?`<p class="small">${T('online_none')}</p>`:''}${o.err?`<p class="small lerr">${T('online_err')}</p>`:''}
+    ${f||o.none?'':`<button class="lime sm" id="online" ${o.busy?'disabled':''}>${o.busy?'<span class="spin" aria-hidden="true"></span>':ICO.globe}<span>${o.busy?T('online_busy'):T('online_lookup')}</span></button>`}
+    <p class="note">${T('online_src')}</p></div></div>`;
+}
+async function onlineLookup(){
+  const car=S.car;if(!car||!car.adhoc)return;S.online={busy:true};renderStart();
+  try{
+    const r=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(car.vin)+'?format=json');
+    const x=(await r.json()).Results[0]||{},nz=s=>s&&String(s).trim()&&s!=='Not Applicable'?String(s).trim():'';
+    const f={make:nz(x.Make),model:nz(x.Model),year:nz(x.ModelYear),engine:[nz(x.DisplacementL)&&(+x.DisplacementL).toFixed(1)+' L',nz(x.FuelTypePrimary),nz(x.EngineModel)].filter(Boolean).join(', '),body:nz(x.BodyClass),plant:nz(x.PlantCountry)};
+    if(!f.model&&!f.engine&&!f.body){S.online={none:true}}
+    else{S.online={f};if(!car.dec.profile&&f.model)car.name=[f.make||car.dec.make,f.model].filter(Boolean).join(' ');if(!car.engine&&f.engine)car.engine=f.engine}
+  }catch(e){S.online={err:true}}
+  if(S.screen==='start'&&S.car===car)renderStart();
+}
+
+/* VIN SCANNER: camera, barcode (ZXing) first, text recognition (Tesseract) as well */
+const LIB={zxing:'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',tess:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'};
+const TESS_OPT={workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'};
+const SC={};
+function vinFrom(text){
+  const raw=String(text||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  for(const t of [raw,raw.replace(/O/g,'0').replace(/[IQ]/g,c=>c==='I'?'1':'0')])
+    for(let i=0;i+17<=t.length;i++){const c=t.slice(i,i+17);if(plausibleVin(c))return c}
+  return null;
+}
+function scanStatus(k){const e=SC.el&&SC.el.querySelector('.sstat');if(e)e.textContent=T(k)}
+function scanCrop(scaleH,wide){
+  const v=SC.video,f=SC.el.querySelector('.sframe i');if(!v||!v.videoWidth)return null;
+  const vr=v.getBoundingClientRect(),fr=f.getBoundingClientRect(),k=Math.max(vr.width/v.videoWidth,vr.height/v.videoHeight);
+  const ox=(vr.width-v.videoWidth*k)/2,oy=(vr.height-v.videoHeight*k)/2,cy=fr.top+fr.height/2,h=fr.height*(scaleH||1);
+  const sx=wide?0:Math.max(0,(fr.left-vr.left-ox)/k),sy=Math.max(0,(cy-h/2-vr.top-oy)/k),sw=wide?v.videoWidth:Math.min(v.videoWidth-sx,fr.width/k),sh=Math.min(v.videoHeight-sy,h/k);
+  const c=document.createElement('canvas'),z=Math.min(2.5,1400/sw);c.width=Math.round(sw*z);c.height=Math.round(sh*z);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);return c;
+}
+function grey(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data;let mn=255,mx=0;
+  for(let i=0;i<p.length;i+=4){const g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=g;if(g<mn)mn=g;if(g>mx)mx=g}
+  const r=255/Math.max(1,mx-mn);for(let i=0;i<p.length;i+=4){const g=(p[i]-mn)*r;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return c}
+async function openScanner(){
+  if(S.scanning)return;S.scanning=true;SC.last=null;SC.done=false;
+  const el=document.createElement('div');el.className='scanner';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',T('scan_title'));
+  el.innerHTML=`<video playsinline muted autoplay></video><div class="sframe"><i></i></div>
+    <div class="vtop"><button class="vb" id="sclose">${T('close')}</button><b>${T('scan_title')}</b><span></span></div>
+    <div class="sbot"><p class="shint">${T('scan_hint')}</p><p class="sstat" role="status" aria-live="polite">${T('scan_loading')}</p></div>
+    <div class="sres" hidden></div>`;
+  document.body.appendChild(el);SC.el=el;el.querySelector('#sclose').onclick=closeScanner;el.querySelector('#sclose').focus({preventScroll:true});
+  try{SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){scanStatus(e&&e.name==='NotAllowedError'?'scan_denied':'scan_nocam');el.querySelector('.sframe').hidden=true;return}
+  if(!S.scanning){SC.stream.getTracks().forEach(t=>t.stop());return}
+  const v=el.querySelector('video');v.srcObject=SC.stream;SC.video=v;await v.play().catch(()=>{});
+  scanStatus('scan_bar');
+  loadJS(LIB.zxing).then(()=>{const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE]);h.set(Z.DecodeHintType.TRY_HARDER,true);SC.bar=new Z.MultiFormatReader();SC.bar.setHints(h)}).catch(()=>{});
+  if(!SC.ocr)SC.ocr=loadJS(LIB.tess).then(()=>Tesseract.createWorker('eng',1,TESS_OPT)).then(async w=>{await w.setParameters({tessedit_char_whitelist:VCH,tessedit_pageseg_mode:'7'});return w}).catch(()=>{SC.ocr=null;if(S.scanning)scanStatus('scan_libs');return null});
+  scanLoop();
+}
+async function scanLoop(){
+  if(!S.scanning||SC.done)return;
+  try{
+    if(SC.bar){const c=scanCrop(2.2,true);if(c){try{const Z=window.ZXing,r=SC.bar.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c))));const t=r.getText().toUpperCase().replace(/^I(?=[A-HJ-NPR-Z0-9]{17}$)/,'');const vn=vinFrom(t);if(vn)return scanHit(vn)}catch(e){}}}
+    const w=SC.ocr&&await Promise.race([SC.ocr,new Promise(r=>setTimeout(()=>r(null),10))]);
+    if(w&&!SC.busy){const c=scanCrop(1);if(c){SC.busy=true;scanStatus('scan_ocr');
+      w.recognize(grey(c)).then(({data})=>{SC.busy=false;if(!S.scanning||SC.done)return;const vn=vinFrom(data.text);
+        if(vn&&(vn===SC.last||checkDigitOk(vn)))scanHit(vn);else{SC.last=vn;scanStatus('scan_bar')}}).catch(()=>{SC.busy=false})}}
+  }catch(e){}
+  setTimeout(scanLoop,220);
+}
+function scanHit(vin){
+  if(SC.done)return;SC.done=true;tick10();
+  const el=SC.el;el.querySelector('.sframe').classList.add('hit');try{SC.video.pause()}catch(e){}
+  const res=el.querySelector('.sres'),d=decodeVin(vin),inDb=CARS.some(c=>c.vin===vin);
+  res.innerHTML=`<b class="sres-t">${ICO.checkc}${T('scan_found')}</b>
+    <label class="f" for="vinin">${T('scan_edit')}</label><input id="vinin" type="text" class="vinin" value="${vin}" maxlength="17" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <p class="small mut sdec">${esc(d.make||T('vin_unknown_make',{w:d.wmi}))}${d.model?' '+esc(d.model):''}${d.year?' · '+T('vin_year',{y:d.year}):''} · <b class="${inDb?'v-ok':''}">${inDb?T('scan_in_db'):T('scan_not_db')}</b></p>
+    <div class="btns"><button class="primary" id="suse">${T('scan_use')}</button><button id="sagain">${ICO.retake}<span>${T('scan_again')}</span></button></div>`;
+  res.hidden=false;el.querySelector('.sbot').hidden=true;
+  const inp=res.querySelector('#vinin');
+  inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
+  res.querySelector('#suse').onclick=()=>{const v=inp.value.trim();closeScanner();const p=document.getElementById('plate');if(p)p.value=v;lookup(v)};
+  res.querySelector('#sagain').onclick=()=>{res.hidden=true;el.querySelector('.sbot').hidden=false;el.querySelector('.sframe').classList.remove('hit');SC.done=false;SC.last=null;SC.video.play().catch(()=>{});scanStatus('scan_bar');scanLoop()};
+  res.querySelector('#suse').focus({preventScroll:true});
+}
+function closeScanner(){
+  S.scanning=false;SC.done=true;
+  if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}
+  if(SC.el){SC.el.remove();SC.el=null}SC.video=null;
+  const b=document.getElementById('scan');if(b)b.focus({preventScroll:true});
+}
 /* HISTORY: finished check-ins are kept on this device in IndexedDB */
 const DB={
   open(){return this.p||(this.p=new Promise((ok,no)=>{try{const r=indexedDB.open('sci',1);r.onupgradeneeded=()=>r.result.createObjectStore('checkins',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
@@ -1239,10 +1359,10 @@ const SAVE_KEYS=['ans','note','img','ph','why','obd','voice','vv','draft','start
 function saveCheckin(r){
   if(!S.car||!S.cid)return;
   const st={};SAVE_KEYS.forEach(k=>st[k]=S[k]);
-  DB.put({id:S.cid,at:S.end||Date.now(),plate:S.car.plate,name:S.car.name,km:S.km,user:{name:S.user.name,id:S.user.id},level:r.level,lo:r.lo,hi:r.hi,nok:r.nok.length,state:JSON.parse(JSON.stringify(st))}).catch(()=>{});
+  DB.put({id:S.cid,at:S.end||Date.now(),car:S.car.adhoc?JSON.parse(JSON.stringify(S.car)):null,plate:S.car.plate,name:S.car.name,km:S.km,user:{name:S.user.name,id:S.user.id},level:r.level,lo:r.lo,hi:r.hi,nok:r.nok.length,state:JSON.parse(JSON.stringify(st))}).catch(()=>{});
 }
 function openCheckin(rec){
-  const car=CARS.find(c=>c.plate===rec.plate);if(!car)return;
+  const car=CARS.find(c=>c.plate===rec.plate)||rec.car;if(!car)return;
   Object.assign(S,{car,km:rec.km,q:car.plate,qs:build(car,rec.km)},rec.state,{cid:rec.id,hist:true,sheet:false,vmap:null,vtext:'',vmsg:'',pct:null});
   go('result');
 }
@@ -1300,7 +1420,7 @@ function navBar(){
 }
 /* swipe from the left edge goes back, as in iOS */
 (()=>{let x0=null,y0=0;
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<24&&!S.sheet&&!S.viewer?t.clientX:null;y0=t.clientY},{passive:true});
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<24&&!S.sheet&&!S.viewer&&!S.scanning?t.clientX:null;y0=t.clientY},{passive:true});
   document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0];if(t.clientX-x0>80&&Math.abs(t.clientY-y0)<60)goBack();x0=null},{passive:true});
 })();
 function render(){
@@ -1313,7 +1433,7 @@ function render(){
   navBar();
 }
 document.addEventListener('touchstart',()=>{},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.viewer){const c=document.getElementById('vclose');if(c){e.preventDefault();c.click()}return}if(e.key==='Escape'&&S.menu){S.menu=false;who();document.getElementById('acct').focus();return}if(e.key==='Escape'&&S.sheet){const c=document.getElementById('close');if(c){e.preventDefault();c.click()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.scanning){e.preventDefault();closeScanner();return}if(e.key==='Escape'&&S.viewer){const c=document.getElementById('vclose');if(c){e.preventDefault();c.click()}return}if(e.key==='Escape'&&S.menu){S.menu=false;who();document.getElementById('acct').focus();return}if(e.key==='Escape'&&S.sheet){const c=document.getElementById('close');if(c){e.preventDefault();c.click()}}});
 window.addEventListener('resize',()=>{const top=document.querySelector('.top');document.documentElement.style.setProperty('--hh',(top.hidden?0:top.offsetHeight)+'px')});
 document.documentElement.lang=LANG;
 try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
