@@ -139,6 +139,11 @@ Two layers, as in Apple's Liquid Glass model. The content layer is flat: opaque 
 - **Symbol icons:** own SVG icons drawn in the style of SF Symbols (24 grid, 1.9 stroke, round caps), sized to the adjacent text: camera, document, share, send, back, plus, warning, seal and the mic. SF Symbols themselves may not be used on the web.
 - **Floating toolbar:** glass voice button on the leading edge, prominent Finish capsule on the trailing edge.
 - **Button budget:** one prominent (filled) button per screen; other actions are tinted or plain.
+- **Navigation bar:** back button with the previous screen's name on the leading edge (or the logo on the start screen), an inline title that appears when the large title scrolls under the bar, and an account button on the trailing edge. The account menu (glass popover) holds language, History and Sign Out. Screens push and pop with a horizontal slide (View Transitions); a swipe from the left edge goes back.
+- **Sheet detents:** the voice sheet rests at medium (about 58% of the screen) and expands to large when dragged up, scrolled or typed in.
+- **Feedback:** section headers show "x of n" and a green check when complete; completing a section shows a glass HUD for 1.8s; the chosen segment pops; OBD and PDF show an activity indicator.
+- **History:** a grouped list (risk dot, plate, car, date, mileage, risk level, chevron); recent items on the start screen; empty state with an icon and one action; destructive actions are plain red buttons with a confirmation.
+- **Photo viewer:** full-screen black viewer with Close, title, and a bottom bar with Retake, Mark Up and Delete. Delete shows an Undo toast for 5 seconds. Mark Up offers Pen and Circle in system red (#ff3b30) plus Undo; Done burns the marks into the photo.
 - **Verdict cell:** state-tinted header with a large title, then the next action and the totals.
 
 ## Do's and Don'ts
