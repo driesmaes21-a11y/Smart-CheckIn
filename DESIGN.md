@@ -146,6 +146,7 @@ Two layers, as in Apple's Liquid Glass model. The content layer is flat: opaque 
 - **Photo viewer:** full-screen black viewer with Close, title, and a bottom bar with Retake, Mark Up and Delete. Delete shows an Undo toast for 5 seconds. Mark Up offers Pen and Circle in system red (#ff3b30) plus Undo; Done burns the marks into the photo.
 - **VIN scanner:** a scan button inside the right edge of the plate/VIN field opens a full-screen camera with a 4.6:1 frame and a dimmed surround. Status text in Kamux lime under the frame; on a hit the frame turns lime, the camera pauses and a floating sheet shows the VIN in SF Mono (editable) with the decoded make and model year, plus Use This VIN and Scan Again.
 - **Decoded-VIN notice:** for a VIN outside the demo database, an info panel (fill background, info icon) inside the vehicle card explains what was decoded and which demo profile applies, with an optional online lookup button and its source line.
+- **OBD card:** one prominent Connect OBD Adapter button (Bluetooth symbol) above a tinted Use Demo Data button; where Web Bluetooth is missing, an info panel explains why and only the demo button shows. Progress uses the activity indicator with the current step; errors are red text with Try Again; results list codes, readiness, voltage, odometer and the car's VIN (SF Mono) with a red mismatch warning. A collapsible adapter log sits at the bottom.
 - **Verdict cell:** state-tinted header with a large title, then the next action and the totals.
 
 ## Do's and Don'ts

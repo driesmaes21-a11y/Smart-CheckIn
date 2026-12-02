@@ -282,6 +282,35 @@ vehicles:[
  }
 ],
 wmi:{WAU:'Audi',WA1:'Audi',TRU:'Audi',WUA:'Audi',WVW:'Volkswagen',WVG:'Volkswagen',WV1:'Volkswagen',WV2:'Volkswagen',WV3:'Volkswagen',TMB:'Škoda',VSS:'SEAT',VS6:'Cupra',WP0:'Porsche',WP1:'Porsche',WBA:'BMW',WBS:'BMW',WBY:'BMW',WMW:'MINI',WDB:'Mercedes-Benz',WDD:'Mercedes-Benz',WDC:'Mercedes-Benz',W1K:'Mercedes-Benz',W1N:'Mercedes-Benz',W1V:'Mercedes-Benz',WME:'smart',W0L:'Opel',W0V:'Opel',WF0:'Ford',WF1:'Ford',VF1:'Renault',VF3:'Peugeot',VR3:'Peugeot',VF7:'Citroën',VR7:'Citroën',VXK:'Opel',ZFA:'Fiat',ZAR:'Alfa Romeo',ZFF:'Ferrari',YV1:'Volvo',YV4:'Volvo',YV2:'Volvo',YSM:'Polestar',LPS:'Polestar',YS3:'Saab',SAL:'Land Rover',SAJ:'Jaguar',SJN:'Nissan',JN1:'Nissan',VSK:'Nissan',SB1:'Toyota',JTD:'Toyota',JTM:'Toyota',JTN:'Toyota',VNK:'Toyota',NMT:'Toyota',JMZ:'Mazda',JM1:'Mazda',JHM:'Honda',SHH:'Honda',KMH:'Hyundai',TMA:'Hyundai',KNA:'Kia',KNE:'Kia',U5Y:'Kia',TSM:'Suzuki',JS1:'Suzuki',JF1:'Subaru',JMB:'Mitsubishi',XP7:'Tesla',LRW:'Tesla','5YJ':'Tesla','7SA':'Tesla',LVS:'Ford',UU1:'Dacia',VGA:'Alpine'},
+/* common OBD-II fault codes: [English, Finnish, demo repair estimate in EUR]. Descriptions follow the generic SAE J2012
+   meaning; the price ranges are demo estimates, not Kamux data. Codes not listed here show a generic text and no price. */
+dtc:{
+ P0016:['Crankshaft/camshaft position correlation','Kampiakselin ja nokka-akselin asennon korrelaatio',[300,1500]],
+ P0087:['Fuel rail pressure too low','Polttoainekiskon paine liian matala',[200,1200]],
+ P0101:['Mass air flow sensor range/performance','Ilmamassamittarin alue/toiminta',[120,450]],
+ P0113:['Intake air temperature sensor high input','Imuilman lämpötila-anturin korkea signaali',[60,200]],
+ P0128:['Coolant temperature below thermostat regulating temperature','Jäähdytysnesteen lämpötila alle termostaatin säätölämpötilan',[150,400]],
+ P0171:['System too lean (bank 1)','Seos liian laiha (rivi 1)',[100,600]],
+ P0172:['System too rich (bank 1)','Seos liian rikas (rivi 1)',[100,600]],
+ P0299:['Turbocharger underboost','Turboahtimen alipaine (ahtopaine liian matala)',[300,1500]],
+ P0300:['Random/multiple cylinder misfire','Satunnainen/useamman sylinterin sytytyskatko',[150,900]],
+ P0301:['Cylinder 1 misfire','Sylinterin 1 sytytyskatko',[100,600]],
+ P0302:['Cylinder 2 misfire','Sylinterin 2 sytytyskatko',[100,600]],
+ P0303:['Cylinder 3 misfire','Sylinterin 3 sytytyskatko',[100,600]],
+ P0304:['Cylinder 4 misfire','Sylinterin 4 sytytyskatko',[100,600]],
+ P0380:['Glow plug circuit','Hehkutulppapiiri',[150,500]],
+ P0401:['EGR flow insufficient','EGR-virtaus riittämätön',[200,900]],
+ P0420:['Catalyst efficiency below threshold (bank 1)','Katalysaattorin hyötysuhde alle raja-arvon (rivi 1)',[400,1500]],
+ P0442:['EVAP system small leak','Haihtumisjärjestelmän pieni vuoto',[80,350]],
+ P0455:['EVAP system large leak','Haihtumisjärjestelmän suuri vuoto',[50,350]],
+ P0500:['Vehicle speed sensor','Ajonopeusanturi',[100,400]],
+ P0562:['System voltage low','Järjestelmän jännite matala',[100,500]],
+ P0606:['Control module processor fault','Ohjainlaitteen prosessorivika',[400,1800]],
+ P0700:['Transmission control system fault','Vaihteiston ohjausjärjestelmän vika',[200,2500]],
+ P2002:['Diesel particulate filter efficiency below threshold','Hiukkassuodattimen hyötysuhde alle raja-arvon',[300,2000]],
+ P2463:['Diesel particulate filter soot accumulation','Hiukkassuodattimen nokikertymä',[150,1500]],
+ U0100:['Lost communication with engine control module','Yhteys moottorinohjainlaitteeseen katkennut',[150,1000]]
+},
 /* model codes per manufacturer family. pos = [from, to) character positions of the model code in the VIN (0-based).
    year: true when this family records the model year in character 10 of European VINs; Mercedes, Renault, PSA, Fiat,
    Ford and Opel do not, so no year is read from their European VINs. */

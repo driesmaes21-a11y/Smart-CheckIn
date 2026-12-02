@@ -418,6 +418,17 @@ button.ang{font:inherit;color:var(--label);font-size:.765rem;font-weight:500;min
 .sres .btns{margin-top:14px}
 .sres .btns > button:not(.primary){background:transparent}
 @media (prefers-reduced-motion:reduce){.scanner,.sres{animation:none}}
+
+/* ---- OBD over Bluetooth ---- */
+.obdbtns{display:grid;gap:8px;margin-top:12px}
+.obdbtns button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.obdbtns button:not(.primary){background:var(--fill);color:var(--tint)}
+.nobt{display:flex;gap:10px;align-items:flex-start;background:var(--fill);border-radius:10px;padding:12px;margin:12px 0 0}
+.nobt .sy{width:20px;height:20px;color:var(--tint);flex:none}
+.vinmono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.824rem;letter-spacing:.03em}
+.obdlog{margin-top:12px;font-size:.765rem;color:var(--label2)}
+.obdlog summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.obdlog pre{white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;background:var(--fill);border-radius:8px;padding:10px;margin:0;font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace}
 </style>
 </head>
 <body>
@@ -497,7 +508,7 @@ const RULES=[
 ];
 /* ---------- LANGUAGE ---------- */
 const I18N={
-en:{scan_vin:'Scan VIN',scan_title:'Scan VIN',scan_hint:'Hold the VIN inside the frame: under the windscreen, on the door pillar, or its barcode.',scan_loading:'Starting the camera…',scan_bar:'Looking for the VIN…',scan_ocr:'Reading the text…',scan_found:'VIN found',scan_use:'Use this VIN',scan_again:'Scan again',scan_edit:'Check the VIN and correct it if needed.',scan_denied:'Camera access is not allowed. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_nocam:'No camera available. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_libs:'Text recognition could not load, so only barcodes are read. Check the internet connection.',scan_in_db:'In the demo database',scan_not_db:'Not in the demo database',err_vin_bad:'This is not a valid VIN. Check the number.',vin_decoded:'Not in the demo database. Decoded from the VIN:',vin_profile:'Model-specific checks come from the demo profile “{p}”. A European VIN does not contain the engine, so check that it matches.',vin_noprofile:'There is no demo profile for this model, so the check-in uses the standard checks only.',vin_year:'model year {y} (probable)',vin_unknown_make:'Unknown make ({w})',vin_built:'built in {c}',vin_noyear:'This make does not record the model year in European VINs. Check the year on the registration document.',online_lookup:'Look up online',online_busy:'Looking up…',online_none:'The online database has no extra details for this VIN. That is common for European cars.',online_err:'The online lookup failed. Check the internet connection.',online_src:'Source: NHTSA vPIC, the free vehicle database of the US government. The VIN is sent to this service.',mk:'Make',mdl:'Model',myear:'Model year',plant:'Built in',body_t:'Body',retake:'Retake',markup:'Mark up',delete_lbl:'Delete',undo:'Undo',photo_deleted:'Photo deleted',pen:'Pen',circle:'Circle',undo_stroke:'Undo last mark',cancel_lbl:'Cancel',view_photo:'View photo',markup_hint:'Draw on the photo to mark damage.',recent:'Recent check-ins',show_all:'Show all',hist_empty:'No check-ins yet',hist_empty_t:'Finished check-ins on this device appear here, so you can open the result again or export the PDF.',hist_note:'Saved on this device only. Demo data.',hist_na:'History is not available in this browser (private mode or storage turned off).',clear_hist:'Clear history',clear_confirm:'Delete all saved check-ins on this device? This cannot be undone.',del_checkin:'Delete check-in',del_confirm:'Delete this check-in from this device? This cannot be undone.',edit_answers:'Edit answers',sec_done:'{s} complete',sec_n:'{d} of {n}',done_lbl:'Done',nav_vehicle:'Vehicle',nav_checklist:'Checklist',nav_result:'Result',nav_report:'Report',nav_start:'Start',history:'History',account:'Account',language:'Language',back:'Back',employee_id:'Employee ID',password:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'Sign In',demo_only:'Demo only, do not use a real password.',fill_demo:'Fill in demo account',
+en:{obd_bt_btn:'Connect OBD adapter',obd_demo_btn:'Use demo data',obd_nobt:'Safari on iPhone cannot connect to Bluetooth devices (Apple does not support Web Bluetooth). Use Chrome on Android or on a computer, or the free Bluefy browser on iPhone. Until then, use the demo data.',obd_pick:'Choose the adapter in the list…',obd_init:'Connecting to the adapter…',obd_car:'Connecting to the car… keep the ignition on.',obd_read:'Reading fault codes…',obd_e_uart:'This Bluetooth device is not a supported OBD adapter. Use a Bluetooth Low Energy (BLE) ELM327 adapter.',obd_e_car:'The adapter answers, but the car does not. Switch the ignition on (or start the engine) and try again.',obd_e_timeout:'The adapter stopped answering. Unplug it, plug it back in and try again.',obd_e_disc:'The adapter disconnected. Try again.',obd_e_gen:'The connection failed. Try again or use the demo data.',obd_retry:'Try again',obd_live:'Live data from the Bluetooth adapter',obd_demo_src:'Demo data, not read from a car.',obd_volt:'Battery voltage',obd_vin_car:'VIN reported by the car',obd_vin_diff:'This VIN differs from the VIN of this check-in. Check that the adapter is in the right car.',obd_odo:'Odometer (from the car)',obd_mil:'Check-engine light is on',obd_log:'Adapter log (for troubleshooting)',obd_disconnect:'Disconnect',dtc_p:'Engine or gearbox fault',dtc_c:'Chassis fault',dtc_b:'Body fault',dtc_u:'Network (communication) fault',dtc_nodb:'not in the demo code list, price unknown',scan_vin:'Scan VIN',scan_title:'Scan VIN',scan_hint:'Hold the VIN inside the frame: under the windscreen, on the door pillar, or its barcode.',scan_loading:'Starting the camera…',scan_bar:'Looking for the VIN…',scan_ocr:'Reading the text…',scan_found:'VIN found',scan_use:'Use this VIN',scan_again:'Scan again',scan_edit:'Check the VIN and correct it if needed.',scan_denied:'Camera access is not allowed. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_nocam:'No camera available. Type the VIN, or tap the search field and choose “Scan Text” (iPhone).',scan_libs:'Text recognition could not load, so only barcodes are read. Check the internet connection.',scan_in_db:'In the demo database',scan_not_db:'Not in the demo database',err_vin_bad:'This is not a valid VIN. Check the number.',vin_decoded:'Not in the demo database. Decoded from the VIN:',vin_profile:'Model-specific checks come from the demo profile “{p}”. A European VIN does not contain the engine, so check that it matches.',vin_noprofile:'There is no demo profile for this model, so the check-in uses the standard checks only.',vin_year:'model year {y} (probable)',vin_unknown_make:'Unknown make ({w})',vin_built:'built in {c}',vin_noyear:'This make does not record the model year in European VINs. Check the year on the registration document.',online_lookup:'Look up online',online_busy:'Looking up…',online_none:'The online database has no extra details for this VIN. That is common for European cars.',online_err:'The online lookup failed. Check the internet connection.',online_src:'Source: NHTSA vPIC, the free vehicle database of the US government. The VIN is sent to this service.',mk:'Make',mdl:'Model',myear:'Model year',plant:'Built in',body_t:'Body',retake:'Retake',markup:'Mark up',delete_lbl:'Delete',undo:'Undo',photo_deleted:'Photo deleted',pen:'Pen',circle:'Circle',undo_stroke:'Undo last mark',cancel_lbl:'Cancel',view_photo:'View photo',markup_hint:'Draw on the photo to mark damage.',recent:'Recent check-ins',show_all:'Show all',hist_empty:'No check-ins yet',hist_empty_t:'Finished check-ins on this device appear here, so you can open the result again or export the PDF.',hist_note:'Saved on this device only. Demo data.',hist_na:'History is not available in this browser (private mode or storage turned off).',clear_hist:'Clear history',clear_confirm:'Delete all saved check-ins on this device? This cannot be undone.',del_checkin:'Delete check-in',del_confirm:'Delete this check-in from this device? This cannot be undone.',edit_answers:'Edit answers',sec_done:'{s} complete',sec_n:'{d} of {n}',done_lbl:'Done',nav_vehicle:'Vehicle',nav_checklist:'Checklist',nav_result:'Result',nav_report:'Report',nav_start:'Start',history:'History',account:'Account',language:'Language',back:'Back',employee_id:'Employee ID',password:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'Sign In',demo_only:'Demo only, do not use a real password.',fill_demo:'Fill in demo account',
  err_id:'Employee ID not found. Demo: KMX-SP-0417 or KMX-SP-0233.',err_pw:'Enter your password.',forgot_msg:'Ask your showroom manager to reset your password.',sign_out:'Sign out',
  new_checkin:'New trade-in check-in',plate_or_vin:'Licence plate or VIN',search:'Search',plate_ph:'Plate or VIN',demo_hint:'Demo: tap a plate, or search a VIN such as YSMVSEGE1PL157998.',
  vin:'VIN',year:'Year',engine:'Engine',gearbox:'Gearbox',power:'Power',drive:'Drive',insp:'Last inspection',status:'Status',km_missing:'Mileage is not on the registration document. Enter the odometer reading to start.',mileage:'Mileage',mileage_confirm:'Mileage (confirm)',will_contain:'This check-in will contain:',n_std:'standard',n_model:'model-specific',n_km:'mileage',n_photo:'photos',start:'Start check-in',
@@ -513,7 +524,7 @@ en:{scan_vin:'Scan VIN',scan_title:'Scan VIN',scan_hint:'Hold the VIN inside the
  r_weather:'Weather / too cold',r_access:'No access (locked or blocked)',r_start:'Car does not start / flat battery',r_safety:'Not safe to test',r_tool:'Tool or equipment missing',r_time:'No time / customer waiting',r_ramps:'No car ramps at this showroom',r_none:'No reason given',r_other:'Other',r_noscan:'OBD scan not done',
  who:'Who checks',who_sp:'Salesperson',who_mech:'Mechanic',in_checkin:'In check-in',
  proposal:'Proposal',under_note:'Proposal: drive the car onto car ramps and photograph the underside (rust, leaks, damage). Car ramps cost far less than a lift and fit in any showroom.',
- obd:'OBD scan',obd_hint:'Plug the Bluetooth OBD dongle into the port under the steering wheel, switch the ignition on and connect.',obd_btn:'Connect OBD dongle (demo)',obd_busy:'Reading fault codes…',obd_done:'Scan complete',
+ obd:'OBD scan',obd_hint:'Plug a Bluetooth Low Energy (BLE) OBD adapter (ELM327) into the port under the steering wheel, switch the ignition on and connect.',obd_btn:'Connect OBD dongle (demo)',obd_busy:'Reading fault codes…',obd_done:'Scan complete',
  obd_codes:'Stored fault codes',obd_none:'No stored fault codes',obd_ready:'Readiness monitors',obd_ready_warn:'Not all monitors are complete. Fault codes may have been cleared recently.',obd_ev:'Generic OBD gives little data on this EV. Battery health needs the manufacturer tool.',obd_demo:'Demo data. In the real app the dongle sends the real codes.',obd_code:'Code',obd_desc:'Description',obd_find:'OBD fault code',obd_src:'OBD scan',obd_rescan:'Scan again',
  why_none:'No findings that need follow-up.',why_safety:'{n} safety finding',why_plus:' + estimated repair cost above €2,000',why_cost:'Estimated repair cost above €2,000',why_model:'Known issue for this model not checked',why_tech:'Technical finding or repair cost of €500 or more',
  next_action:'Next action:',est_cost:'Estimated repair cost',checked:'Checked',findings:'Findings',no_findings:'No findings.',total:'Total estimated repair cost',not_checked:'Not checked',voice_not_conf:'Voice draft not confirmed',
@@ -531,7 +542,7 @@ en:{scan_vin:'Scan VIN',scan_title:'Scan VIN',scan_hint:'Hold the VIN inside the
  missing_angle:'missing',other_photos:'Other photos',photos_missing_why:'Standard photos missing',
  foot:"Student concept by BIPKamux-2 (SEAMK BIP 2026). Example data, not an official Kamux tool. In the real tool, vehicle data come from the plate lookup and the model questions from Kamux's own defect database.",
  min:'min',s:'s',SAFETY:'Safety',TECHNICAL:'Technical',COSMETIC:'Cosmetic',INFO:'Customer info',Documents:'Documents',Exterior:'Exterior',Interior:'Interior','Engine bay':'Engine bay','Test drive':'Test drive',Photos:'Photos'},
-fi:{scan_vin:'Skannaa VIN',scan_title:'Skannaa VIN',scan_hint:'Pidä VIN kehyksen sisällä: tuulilasin alla, ovenpielessä tai sen viivakoodi.',scan_loading:'Käynnistetään kameraa…',scan_bar:'Etsitään VIN-numeroa…',scan_ocr:'Luetaan tekstiä…',scan_found:'VIN löytyi',scan_use:'Käytä tätä VIN-numeroa',scan_again:'Skannaa uudelleen',scan_edit:'Tarkista VIN ja korjaa tarvittaessa.',scan_denied:'Kameran käyttöä ei sallittu. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_nocam:'Kameraa ei ole käytettävissä. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_libs:'Tekstintunnistusta ei voitu ladata, joten vain viivakoodit luetaan. Tarkista internetyhteys.',scan_in_db:'Demotietokannassa',scan_not_db:'Ei demotietokannassa',err_vin_bad:'Tämä ei ole kelvollinen VIN. Tarkista numero.',vin_decoded:'Ei demotietokannassa. VIN-numerosta purettu:',vin_profile:'Mallikohtaiset tarkastukset tulevat demoprofiilista ”{p}”. Eurooppalainen VIN ei kerro moottoria, joten tarkista että se täsmää.',vin_noprofile:'Tälle mallille ei ole demoprofiilia, joten tarkastus käyttää vain vakiotarkastuksia.',vin_year:'mallivuosi {y} (todennäköinen)',vin_unknown_make:'Tuntematon merkki ({w})',vin_built:'valmistusmaa {c}',vin_noyear:'Tämä merkki ei merkitse mallivuotta eurooppalaiseen VIN-numeroon. Tarkista vuosi rekisteröintitodistuksesta.',online_lookup:'Hae verkosta',online_busy:'Haetaan…',online_none:'Verkkotietokannassa ei ole lisätietoja tälle VIN-numerolle. Tämä on tavallista eurooppalaisille autoille.',online_err:'Verkkohaku epäonnistui. Tarkista internetyhteys.',online_src:'Lähde: NHTSA vPIC, Yhdysvaltain hallinnon maksuton ajoneuvotietokanta. VIN lähetetään tähän palveluun.',mk:'Merkki',mdl:'Malli',myear:'Mallivuosi',plant:'Valmistusmaa',body_t:'Kori',retake:'Ota uudelleen',markup:'Merkitse',delete_lbl:'Poista',undo:'Kumoa',photo_deleted:'Kuva poistettu',pen:'Kynä',circle:'Ympyrä',undo_stroke:'Kumoa viimeisin merkintä',cancel_lbl:'Peruuta',view_photo:'Näytä kuva',markup_hint:'Piirrä kuvaan merkitäksesi vaurion.',recent:'Viimeisimmät tarkastukset',show_all:'Näytä kaikki',hist_empty:'Ei tarkastuksia vielä',hist_empty_t:'Valmiit tarkastukset näkyvät täällä, joten voit avata tuloksen uudelleen tai viedä PDF:n.',hist_note:'Tallennettu vain tälle laitteelle. Demotietoja.',hist_na:'Historia ei ole käytettävissä tässä selaimessa (yksityinen tila tai tallennus pois päältä).',clear_hist:'Tyhjennä historia',clear_confirm:'Poistetaanko kaikki tallennetut tarkastukset tältä laitteelta? Tätä ei voi perua.',del_checkin:'Poista tarkastus',del_confirm:'Poistetaanko tämä tarkastus tältä laitteelta? Tätä ei voi perua.',edit_answers:'Muokkaa vastauksia',sec_done:'{s} valmis',sec_n:'{d}/{n}',done_lbl:'Valmis',nav_vehicle:'Ajoneuvo',nav_checklist:'Tarkastuslista',nav_result:'Tulos',nav_report:'Raportti',nav_start:'Aloitus',history:'Historia',account:'Tili',language:'Kieli',back:'Takaisin',employee_id:'Työntekijätunnus',password:'Salasana',remember:'Muista minut',forgot:'Unohtuiko salasana?',signin:'Kirjaudu',demo_only:'Vain demo, älä käytä oikeaa salasanaa.',fill_demo:'Täytä demotili',
+fi:{obd_bt_btn:'Yhdistä OBD-lukija',obd_demo_btn:'Käytä demotietoja',obd_nobt:'iPhonen Safari ei voi yhdistää Bluetooth-laitteisiin (Apple ei tue Web Bluetoothia). Käytä Chromea Androidissa tai tietokoneella, tai maksutonta Bluefy-selainta iPhonessa. Siihen asti käytä demotietoja.',obd_pick:'Valitse lukija listasta…',obd_init:'Yhdistetään lukijaan…',obd_car:'Yhdistetään autoon… pidä virta päällä.',obd_read:'Luetaan vikakoodeja…',obd_e_uart:'Tämä Bluetooth-laite ei ole tuettu OBD-lukija. Käytä Bluetooth Low Energy (BLE) ELM327 -lukijaa.',obd_e_car:'Lukija vastaa, mutta auto ei. Kytke virta päälle (tai käynnistä moottori) ja yritä uudelleen.',obd_e_timeout:'Lukija lakkasi vastaamasta. Irrota se, kytke takaisin ja yritä uudelleen.',obd_e_disc:'Lukijan yhteys katkesi. Yritä uudelleen.',obd_e_gen:'Yhteys epäonnistui. Yritä uudelleen tai käytä demotietoja.',obd_retry:'Yritä uudelleen',obd_live:'Reaaliaikaiset tiedot Bluetooth-lukijasta',obd_demo_src:'Demotietoja, ei luettu autosta.',obd_volt:'Akun jännite',obd_vin_car:'Auton ilmoittama VIN',obd_vin_diff:'Tämä VIN poikkeaa tarkastuksen VIN-numerosta. Tarkista, että lukija on oikeassa autossa.',obd_odo:'Matkamittari (autosta)',obd_mil:'Moottorin vikavalo palaa',obd_log:'Lukijan loki (vianetsintään)',obd_disconnect:'Katkaise yhteys',dtc_p:'Moottorin tai vaihteiston vika',dtc_c:'Alustan vika',dtc_b:'Korin vika',dtc_u:'Väylän (tiedonsiirron) vika',dtc_nodb:'ei demokoodilistassa, hinta ei tiedossa',scan_vin:'Skannaa VIN',scan_title:'Skannaa VIN',scan_hint:'Pidä VIN kehyksen sisällä: tuulilasin alla, ovenpielessä tai sen viivakoodi.',scan_loading:'Käynnistetään kameraa…',scan_bar:'Etsitään VIN-numeroa…',scan_ocr:'Luetaan tekstiä…',scan_found:'VIN löytyi',scan_use:'Käytä tätä VIN-numeroa',scan_again:'Skannaa uudelleen',scan_edit:'Tarkista VIN ja korjaa tarvittaessa.',scan_denied:'Kameran käyttöä ei sallittu. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_nocam:'Kameraa ei ole käytettävissä. Kirjoita VIN tai napauta hakukenttää ja valitse ”Skannaa teksti” (iPhone).',scan_libs:'Tekstintunnistusta ei voitu ladata, joten vain viivakoodit luetaan. Tarkista internetyhteys.',scan_in_db:'Demotietokannassa',scan_not_db:'Ei demotietokannassa',err_vin_bad:'Tämä ei ole kelvollinen VIN. Tarkista numero.',vin_decoded:'Ei demotietokannassa. VIN-numerosta purettu:',vin_profile:'Mallikohtaiset tarkastukset tulevat demoprofiilista ”{p}”. Eurooppalainen VIN ei kerro moottoria, joten tarkista että se täsmää.',vin_noprofile:'Tälle mallille ei ole demoprofiilia, joten tarkastus käyttää vain vakiotarkastuksia.',vin_year:'mallivuosi {y} (todennäköinen)',vin_unknown_make:'Tuntematon merkki ({w})',vin_built:'valmistusmaa {c}',vin_noyear:'Tämä merkki ei merkitse mallivuotta eurooppalaiseen VIN-numeroon. Tarkista vuosi rekisteröintitodistuksesta.',online_lookup:'Hae verkosta',online_busy:'Haetaan…',online_none:'Verkkotietokannassa ei ole lisätietoja tälle VIN-numerolle. Tämä on tavallista eurooppalaisille autoille.',online_err:'Verkkohaku epäonnistui. Tarkista internetyhteys.',online_src:'Lähde: NHTSA vPIC, Yhdysvaltain hallinnon maksuton ajoneuvotietokanta. VIN lähetetään tähän palveluun.',mk:'Merkki',mdl:'Malli',myear:'Mallivuosi',plant:'Valmistusmaa',body_t:'Kori',retake:'Ota uudelleen',markup:'Merkitse',delete_lbl:'Poista',undo:'Kumoa',photo_deleted:'Kuva poistettu',pen:'Kynä',circle:'Ympyrä',undo_stroke:'Kumoa viimeisin merkintä',cancel_lbl:'Peruuta',view_photo:'Näytä kuva',markup_hint:'Piirrä kuvaan merkitäksesi vaurion.',recent:'Viimeisimmät tarkastukset',show_all:'Näytä kaikki',hist_empty:'Ei tarkastuksia vielä',hist_empty_t:'Valmiit tarkastukset näkyvät täällä, joten voit avata tuloksen uudelleen tai viedä PDF:n.',hist_note:'Tallennettu vain tälle laitteelle. Demotietoja.',hist_na:'Historia ei ole käytettävissä tässä selaimessa (yksityinen tila tai tallennus pois päältä).',clear_hist:'Tyhjennä historia',clear_confirm:'Poistetaanko kaikki tallennetut tarkastukset tältä laitteelta? Tätä ei voi perua.',del_checkin:'Poista tarkastus',del_confirm:'Poistetaanko tämä tarkastus tältä laitteelta? Tätä ei voi perua.',edit_answers:'Muokkaa vastauksia',sec_done:'{s} valmis',sec_n:'{d}/{n}',done_lbl:'Valmis',nav_vehicle:'Ajoneuvo',nav_checklist:'Tarkastuslista',nav_result:'Tulos',nav_report:'Raportti',nav_start:'Aloitus',history:'Historia',account:'Tili',language:'Kieli',back:'Takaisin',employee_id:'Työntekijätunnus',password:'Salasana',remember:'Muista minut',forgot:'Unohtuiko salasana?',signin:'Kirjaudu',demo_only:'Vain demo, älä käytä oikeaa salasanaa.',fill_demo:'Täytä demotili',
  err_id:'Työntekijätunnusta ei löytynyt. Demo: KMX-SP-0417 tai KMX-SP-0233.',err_pw:'Anna salasana.',forgot_msg:'Pyydä myymäläpäällikköä nollaamaan salasanasi.',sign_out:'Kirjaudu ulos',
  new_checkin:'Uusi vaihtoautotarkastus',plate_or_vin:'Rekisterinumero tai VIN',search:'Hae',plate_ph:'Rekisterinumero tai VIN',demo_hint:'Demo: valitse rekisterinumero tai hae VIN, esim. YSMVSEGE1PL157998.',
  vin:'VIN',year:'Vuosimalli',engine:'Moottori',gearbox:'Vaihteisto',power:'Teho',drive:'Vetotapa',insp:'Viimeisin katsastus',status:'Tila',km_missing:'Mittarilukema ei näy rekisteröintitodistuksessa. Syötä mittarilukema aloittaaksesi.',mileage:'Mittarilukema',mileage_confirm:'Mittarilukema (vahvista)',will_contain:'Tarkastus sisältää:',n_std:'vakio',n_model:'mallikohtaista',n_km:'mittarilukeman mukaan',n_photo:'kuvaa',start:'Aloita tarkastus',
@@ -547,7 +558,7 @@ fi:{scan_vin:'Skannaa VIN',scan_title:'Skannaa VIN',scan_hint:'Pidä VIN kehykse
  r_weather:'Sää / liian kylmä',r_access:'Ei pääsyä (lukittu tai estetty)',r_start:'Auto ei käynnisty / akku tyhjä',r_safety:'Ei turvallista testata',r_tool:'Työkalu tai laite puuttuu',r_time:'Ei aikaa / asiakas odottaa',r_ramps:'Myymälässä ei ole ajoramppeja',r_none:'Syytä ei annettu',r_other:'Muu',r_noscan:'OBD-lukua ei tehty',
  who:'Kuka tarkastaa',who_sp:'Myyjä',who_mech:'Mekaanikko',in_checkin:'Tarkastuksessa',
  proposal:'Ehdotus',under_note:'Ehdotus: aja auto ajorampeille ja kuvaa pohja (ruoste, vuodot, vauriot). Ajorampit maksavat paljon vähemmän kuin nosturi ja sopivat jokaiseen myymälään.',
- obd:'OBD-luku',obd_hint:'Kytke Bluetooth-OBD-lukija ohjauspyörän alla olevaan liitäntään, kytke virta päälle ja yhdistä.',obd_btn:'Yhdistä OBD-lukija (demo)',obd_busy:'Luetaan vikakoodeja…',obd_done:'Luku valmis',
+ obd:'OBD-luku',obd_hint:'Kytke Bluetooth Low Energy (BLE) OBD-lukija (ELM327) ohjauspyörän alla olevaan liitäntään, kytke virta päälle ja yhdistä.',obd_btn:'Yhdistä OBD-lukija (demo)',obd_busy:'Luetaan vikakoodeja…',obd_done:'Luku valmis',
  obd_codes:'Tallennetut vikakoodit',obd_none:'Ei tallennettuja vikakoodeja',obd_ready:'Valmiustestit',obd_ready_warn:'Kaikki testit eivät ole valmiita. Vikakoodit on ehkä hiljattain tyhjennetty.',obd_ev:'Yleinen OBD antaa tästä sähköautosta vähän tietoa. Akun kunto vaatii valmistajan työkalun.',obd_demo:'Demodata. Oikeassa sovelluksessa lukija lähettää todelliset koodit.',obd_code:'Koodi',obd_desc:'Kuvaus',obd_find:'OBD-vikakoodi',obd_src:'OBD-luku',obd_rescan:'Lue uudelleen',
  why_none:'Ei jatkotoimia vaativia havaintoja.',why_safety:'{n} turvallisuushavainto',why_plus:' + arvioidut korjauskulut yli 2 000 €',why_cost:'Arvioidut korjauskulut yli 2 000 €',why_model:'Mallin tunnettua vikaa ei tarkastettu',why_tech:'Tekninen havainto tai korjauskulut vähintään 500 €',
  next_action:'Seuraava toimenpide:',est_cost:'Arvioidut korjauskulut',checked:'Tarkastettu',findings:'Havainnot',no_findings:'Ei havaintoja.',total:'Arvioidut korjauskulut yhteensä',not_checked:'Ei tarkastettu',voice_not_conf:'Puheluonnosta ei vahvistettu',
@@ -649,6 +660,7 @@ function toJpeg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
 /* symbol-style icons drawn for this app (SF Symbols may not be used on the web) */
 const SY=(d,f)=>`<svg class="sy" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={
+ bt:SY('<path d="m7 7.5 10 9-5 4.5v-18l5 4.5-10 9"/>'),
  scan:SY('<path d="M4 8.5V6A2 2 0 0 1 6 4h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M8 9v6M11 9v6M13.5 9v6M16 9v6"/>'),
  info:SY('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'),
  globe:SY('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>'),
@@ -791,7 +803,7 @@ function renderStart(){
   const km=document.getElementById('km');
   if(km)km.oninput=()=>{S.km=Math.max(0,+km.value||0);document.getElementById('mix').innerHTML=mixPills(build(S.car,S.km));document.getElementById('go').disabled=!S.km;const w=document.getElementById('kmw');if(w)w.hidden=!!S.km};
   
-  const goB=document.getElementById('go');if(goB)goB.onclick=()=>{Object.assign(S,{qs:build(S.car,S.km),ans:{},note:{},img:{},ph:{},why:{},obd:null,draft:{},vv:{},voice:[],vtext:'',vmap:null,sheet:false,start:Date.now(),sent:false,reportNo:418+Math.floor(Math.random()*500),cid:Date.now(),hist:false});go('check')};
+  const goB=document.getElementById('go');if(goB)goB.onclick=()=>{Object.assign(S,{qs:build(S.car,S.km),ans:{},note:{},img:{},ph:{},why:{},obd:null,draft:{},vv:{},voice:[],vtext:'',vmap:null,sheet:false,start:Date.now(),sent:false,reportNo:418+Math.floor(Math.random()*500),cid:Date.now(),hist:false,obdData:null,obdSrc:null,obdErr:null});go('check')};
 }
 function pick(p){S.car=CARS.find(c=>c.plate===p);S.km=S.car.km||0;S.q=S.car.plate;S.perr=null;renderStart()}
 function lookup(v){
@@ -830,19 +842,31 @@ function qCard(q){
 }
 const REASONS=['weather','access','start','safety','tool','time','other'];
 function obdBlock(){
-  const o=S.car.obd,st=S.obd;
+  const o=OBDD(),st=S.obd,live=S.obdSrc==='live',x=S.obdData||{};
   let body='';
-  if(st==='busy')body=`<div class="busyrow" role="status"><span class="spin" aria-hidden="true"></span><b class="small">${T('obd_busy')}</b></div><div class="track det"><i></i></div>`;
+  if(st==='busy')body=`<div class="busyrow" role="status"><span class="spin" aria-hidden="true"></span><b class="small">${T(S.obdStep||'obd_busy')}</b></div>${live?'':'<div class="track det"><i></i></div>'}`;
   else if(st==='done'){
+    const vinDiff=live&&x.vin&&S.car.vin&&x.vin!==S.car.vin;
     body=`<div class="toast" style="margin:8px 0">${T('obd_done')}</div>
+    ${live&&x.mil?`<p class="small" style="color:var(--red);font-weight:600;margin:4px 0 8px">${T('obd_mil')}</p>`:''}
     <div class="small mut">${T('obd_codes')}</div>
     ${o.codes.length?o.codes.map(c=>`<div class="row"><span><b>${c[0]}</b> · ${esc(fi()?c[2]:c[1])}</span><span class="c">${rng(c[3])}</span></div>`).join(''):`<p style="margin:4px 0">${T('obd_none')}</p>`}
-    ${o.ready?`<div class="row"><span>${T('obd_ready')}</span><span class="c ${o.ready[0]<o.ready[1]?'v-cant':'v-ok'}">${o.ready[0]} / ${o.ready[1]}</span></div>${o.ready[0]<o.ready[1]?`<p class="small" style="color:var(--ora);font-weight:600;margin:4px 0">${T('obd_ready_warn')}</p>`:''}`:`<p class="small mut">${T('obd_ev')}</p>`}
-    <button id="obdgo" style="margin-top:8px">${T('obd_rescan')}</button>`;
-  } else body=`<button class="primary" id="obdgo" style="margin-top:10px">${T('obd_btn')}</button>`;
-  return `<h2>${T('obd')}</h2><div class="card"><p class="small mut" style="margin:0">${T('obd_hint')}</p>${body}<p class="small mut" style="margin:8px 0 0">${T('obd_demo')}</p></div>`;
+    ${o.ready?`<div class="row"><span>${T('obd_ready')}</span><span class="c ${o.ready[0]<o.ready[1]?'v-cant':'v-ok'}">${o.ready[0]} / ${o.ready[1]}</span></div>${o.ready[0]<o.ready[1]?`<p class="small" style="color:var(--ora);font-weight:600;margin:4px 0">${T('obd_ready_warn')}</p>`:''}`:(live?'':`<p class="small mut">${T('obd_ev')}</p>`)}
+    ${live&&x.volt?`<div class="row"><span>${T('obd_volt')}</span><span class="c">${esc(x.volt)}</span></div>`:''}
+    ${live&&x.odo?`<div class="row"><span>${T('obd_odo')}</span><span class="c">${kmf(x.odo)}</span></div>`:''}
+    ${live&&x.vin?`<div class="row"><span>${T('obd_vin_car')}</span><span class="c vinmono">${esc(x.vin)}</span></div>${vinDiff?`<p class="small" style="color:var(--red);font-weight:600;margin:4px 0">${T('obd_vin_diff')}</p>`:''}`:''}
+    <p class="small mut" style="margin:8px 0 0">${live?T('obd_live'):T('obd_demo_src')}</p>
+    <div class="obdbtns">${btAvail()?`<button id="obdbt">${ICO.bt}<span>${live?T('obd_rescan'):T('obd_bt_btn')}</span></button>`:''}${live?'':`<button id="obdgo">${T('obd_rescan')}</button>`}</div>`;
+  }else if(st==='error'){
+    body=`<p class="small lerr" role="alert" style="margin:10px 0 0">${T(S.obdErr||'obd_e_gen')}</p>
+    <div class="obdbtns"><button class="primary" id="obdbt">${ICO.bt}<span>${T('obd_retry')}</span></button><button id="obdgo">${T('obd_demo_btn')}</button></div>`;
+  }else body=btAvail()
+    ?`<div class="obdbtns"><button class="primary" id="obdbt">${ICO.bt}<span>${T('obd_bt_btn')}</span></button><button id="obdgo">${T('obd_demo_btn')}</button></div>`
+    :`<p class="small nobt">${ICO.info}<span>${T('obd_nobt')}</span></p><div class="obdbtns"><button class="primary" id="obdgo">${T('obd_demo_btn')}</button></div>`;
+  const log=BT.log.length?`<details class="obdlog"><summary>${T('obd_log')}</summary><pre>${esc(BT.log.join('\n'))}</pre></details>`:'';
+  return `<h2>${T('obd')}</h2><div class="card"><p class="small mut" style="margin:0">${T('obd_hint')}</p>${body}${log}</div>`;
 }
-const obdF=()=>S.obd!=='done'?[]:S.car.obd.codes.map((c,i)=>({id:'obd'+i,k:'obd',src:'obd',cat:'technical',cost:c[3],code:c[0],t:c[0]+' '+c[1],ft:c[0]+' · '+(fi()?c[2]:c[1])}));
+const obdF=()=>S.obd!=='done'?[]:OBDD().codes.map((c,i)=>({id:'obd'+i,k:'obd',src:'obd',cat:'technical',cost:c[3],code:c[0],t:c[0]+' '+c[1],ft:c[0]+' · '+(fi()?c[2]:c[1])}));
 function tdBrief(qs){
   const items=qs.filter(q=>q.src!=='std');
   if(!items.length)return '';
@@ -928,7 +952,8 @@ function renderCheck(){
   app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=keep(()=>{const id=b.dataset.acc,d=S.draft[id];S.ans[id]=d.a;S.vv[id]=1;if(d.a==='nok'&&!S.note[id])S.note[id]=d.quote;delete S.draft[id]}));
   app.querySelectorAll('[data-dis]').forEach(b=>b.onclick=keep(()=>{delete S.draft[b.dataset.dis]}));
   app.querySelectorAll('[data-whyt]').forEach(t=>t.oninput=()=>{S.why[t.dataset.whyt]=t.value});
-  const og=document.getElementById('obdgo');if(og)og.onclick=keep(()=>{S.obd='busy';setTimeout(()=>{if(S.screen==='check'){S.obd='done';const y=window.scrollY;renderCheck();window.scrollTo(0,y)}},1500)});
+  const ob=document.getElementById('obdbt');if(ob)ob.onclick=()=>obdConnect(keep);
+  const og=document.getElementById('obdgo');if(og)og.onclick=keep(()=>{S.obdSrc='demo';S.obdData=null;S.obd='busy';setTimeout(()=>{if(S.screen==='check'){S.obd='done';const y=window.scrollY;renderCheck();window.scrollTo(0,y)}},1500)});
   app.querySelectorAll('[data-note]').forEach(t=>t.oninput=()=>{S.note[t.dataset.note]=t.value});
   app.querySelectorAll('[data-img]').forEach(f=>f.onchange=()=>{const file=f.files[0];if(file)toJpeg(file).then(p=>keep(()=>{S.img[f.dataset.img]=p})()).catch(()=>{})});
   app.querySelectorAll('[data-ang]').forEach(f=>f.onchange=()=>{const file=f.files[0];if(file)toJpeg(file).then(p=>keep(()=>{S.ph[f.dataset.ang]=p})()).catch(()=>{})});
@@ -1062,7 +1087,7 @@ function updTimer(){
 }
 
 /* ASSESS */
-const obdWarn=()=>S.obd==='done'&&S.car.obd.ready&&S.car.obd.ready[0]<S.car.obd.ready[1];
+const obdWarn=()=>S.obd==='done'&&OBDD().ready&&OBDD().ready[0]<OBDD().ready[1];
 const whyTxt=q=>S.ans[q.id]==='cant'&&S.why[q.id]&&S.why[q.id].trim()?S.why[q.id].trim():T('r_none');
 function ncList(){const r=[...assess().unk.map(q=>[qt(q,'t'),whyTxt(q)])];
   if(!(S.ph.uf&&S.ph.ur))r.push([T('underside'),T('r_ramps')]);
@@ -1185,7 +1210,7 @@ function reportData(){
     commonNote:T('common_note',{n:shown.length}),
     common:[...shown.map((p,i)=>{const q=S.qs.find(x=>x.k===p.k),a=res(q);return {top:1,rank:i+1,p:pn(p),sym:ps(p),who:T('who_sp'),cost:rng(p.cost),res:RES[a],cls:a,ref:fref(q)}}),
             ...c.more.map(p=>({top:0,p:pn(p),sym:ps(p),who:T('who_mech'),cost:rng(p.cost),res:T('for_mech'),cls:'mech',ref:T('not_in')}))],
-    obd:{done:S.obd==='done',codes:S.obd==='done'?c.obd.codes.map(x=>({code:x[0],desc:fi()?x[2]:x[1],cost:rng(x[3])})):[],ready:S.obd==='done'&&c.obd.ready?c.obd.ready.join(' / '):'',warn:obdWarn()?T('obd_ready_warn'):(S.obd==='done'&&!c.obd.ready?T('obd_ev'):'')},
+    obd:{done:S.obd==='done',codes:S.obd==='done'?OBDD().codes.map(x=>({code:x[0],desc:fi()?x[2]:x[1],cost:rng(x[3])})):[],ready:S.obd==='done'&&OBDD().ready?OBDD().ready.join(' / '):'',warn:obdWarn()?T('obd_ready_warn'):(S.obd==='done'&&!OBDD().ready&&S.obdSrc!=='live'?T('obd_ev'):'')},
     checklist:S.qs.map(q=>{const a=res(q);return {sec:T(q.sec),t:qt(q,'t'),mark:q.src==='model'?'*':q.src==='km'?'**':'',res:RES[a],cls:a,note:fref(q)}}),
     photos:[...ANGLES.filter(a=>!a.prop||S.ph[a.id]).map(a=>({label:an(a),src:S.ph[a.id]?S.ph[a.id].src:'',w:S.ph[a.id]?.w,h:S.ph[a.id]?.h})),
             ...S.qs.filter(q=>S.img[q.id]).map(q=>({label:lbl(q)+(fref(q)?' · '+fref(q):''),src:S.img[q.id].src,w:S.img[q.id].w,h:S.img[q.id].h}))],
@@ -1233,6 +1258,91 @@ async function exportPDF2(msgId){
   }
 }
 
+/* OBD-II over Bluetooth Low Energy: ELM327-compatible adapters (Web Bluetooth).
+   Works in Chrome on Android and computers and in the Bluefy browser on iPhone. Safari has no Web Bluetooth. */
+const OBD_SVCS=['e7810a71-73ae-499d-8c15-faa9aef0c3f2',0xfff0,0xffe0,0x18f0,'6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
+const BT={dev:null,tx:null,rx:null,buf:'',wait:null,log:[]};
+const btAvail=()=>!!(navigator.bluetooth&&navigator.bluetooth.requestDevice);
+const OBDD=()=>S.obdData||S.car.obd;
+function btLog(dir,t){BT.log.push(dir+' '+String(t).replace(/\r/g,'⏎').replace(/\n/g,' | '));if(BT.log.length>120)BT.log.shift()}
+async function btConnect(){
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});
+  btLog('··','device: '+(dev.name||dev.id));BT.dev=dev;
+  dev.addEventListener('gattserverdisconnected',()=>{BT.tx=BT.rx=null;btLog('··','disconnected');if(BT.wait)BT.wait.fail(new Error('disconnected'))});
+  const gatt=await dev.gatt.connect();
+  for(const u of OBD_SVCS){let svc;try{svc=await gatt.getPrimaryService(u)}catch(e){continue}
+    const ch=await svc.getCharacteristics();
+    const rx=ch.find(c=>c.properties.notify||c.properties.indicate),tx=ch.find(c=>c.properties.write||c.properties.writeWithoutResponse);
+    if(rx&&tx){BT.rx=rx;BT.tx=tx;btLog('··','service '+svc.uuid);break}}
+  if(!BT.rx)throw new Error('nouart');
+  await BT.rx.startNotifications();
+  BT.rx.addEventListener('characteristicvaluechanged',e=>{BT.buf+=new TextDecoder().decode(e.target.value);if(BT.buf.includes('>')&&BT.wait){const r=BT.buf;BT.buf='';BT.wait.ok(r)}});
+}
+function btCmd(cmd,ms){
+  return new Promise((ok,fail)=>{
+    BT.buf='';const to=setTimeout(()=>{BT.wait=null;btLog('××','timeout '+cmd);fail(new Error('timeout'))},ms||4000);
+    BT.wait={ok:r=>{clearTimeout(to);BT.wait=null;const t=r.replace(/>/g,'').replace(/\r/g,'\n').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');btLog('←',t);ok(t)},
+             fail:e=>{clearTimeout(to);BT.wait=null;fail(e)}};
+    btLog('→',cmd);const data=new TextEncoder().encode(cmd+'\r');
+    (async()=>{for(let i=0;i<data.length;i+=20){const c=data.slice(i,i+20);if(BT.tx.properties.writeWithoutResponse)await BT.tx.writeValueWithoutResponse(c);else await BT.tx.writeValue(c)}})()
+      .catch(e=>{clearTimeout(to);BT.wait=null;fail(e)});
+  });
+}
+const hexLines=t=>String(t).split('\n').map(l=>l.trim()).filter(l=>l&&!/SEARCHING|BUS INIT|STOPPED|^OK$/i.test(l)).map(l=>l.replace(/\s+/g,'').toUpperCase());
+const framed=ls=>ls.some(l=>/^[0-9A-F]:/.test(l))?[ls.filter(l=>/^[0-9A-F]:/.test(l)).map(l=>l.slice(2)).join('')]:ls;
+function parseDtc(t,can){
+  if(/NODATA/.test(String(t).replace(/\s/g,'').toUpperCase()))return [];
+  const out=new Set();
+  for(let h of framed(hexLines(t))){const i=h.indexOf('43');if(i<0)continue;h=h.slice(i+2);if(can)h=h.slice(2);
+    for(let j=0;j+4<=h.length;j+=4){const w=h.slice(j,j+4);if(!/^[0-9A-F]{4}$/.test(w)||w==='0000')continue;const n=parseInt(w[0],16);out.add('PCBU'[n>>2]+(n&3)+w.slice(1))}}
+  return [...out];
+}
+function parseReady(t){
+  const h=framed(hexLines(t)).join(''),i=h.indexOf('4101');if(i<0)return null;
+  const [A,B,C,D]=[0,1,2,3].map(k=>parseInt(h.substr(i+4+k*2,2),16));if([A,B,C,D].some(isNaN))return null;
+  let sup=0,inc=0;for(let k=0;k<3;k++)if(B&(1<<k)){sup++;if(B&(1<<(k+4)))inc++}
+  for(let k=0;k<8;k++)if(C&(1<<k)){sup++;if(D&(1<<k))inc++}
+  return {ready:sup?[sup-inc,sup]:null,mil:!!(A&0x80)};
+}
+function parseVin(t){
+  let ls=hexLines(t);if(!ls.some(l=>l.includes('4902')))return null;
+  let h=ls.some(l=>/^[0-9A-F]:/.test(l))?framed(ls)[0].replace(/^.*?4902(01)?/,''):ls.map(l=>l.replace(/^.*?4902[0-9A-F]{2}/,'')).join('');
+  let v='';for(let i=0;i+2<=h.length;i+=2){const c=String.fromCharCode(parseInt(h.substr(i,2),16));if(/[A-HJ-NPR-Z0-9]/.test(c))v+=c}
+  const m=v.match(/[A-HJ-NPR-Z0-9]{17}$/);return m&&validVin(m[0])?m[0]:null;
+}
+function parseOdo(t){const h=framed(hexLines(t)).join(''),i=h.indexOf('41A6');if(i<0)return null;const v=parseInt(h.substr(i+4,8),16);return isNaN(v)||!v?null:Math.round(v/10)}
+function dtcInfo(code){
+  const d=(DBX.dtc||{})[code];if(d)return [code,d[0],d[1],d[2]];
+  const k='dtc_'+code[0].toLowerCase(),en=I18N.en[k],fiT=I18N.fi[k];
+  return [code,en+' ('+I18N.en.dtc_nodb+')',fiT+' ('+I18N.fi.dtc_nodb+')',[0,0]];
+}
+async function obdRead(step){
+  if(!BT.tx){step('obd_pick');await btConnect()}
+  step('obd_init');
+  await btCmd('ATZ',5000).catch(()=>{});for(const c of ['ATE0','ATL0','ATS0','ATH0','ATSP0'])await btCmd(c);
+  step('obd_car');
+  const r0=await btCmd('0100',15000);if(!/4100/.test(hexLines(r0).join('')))throw new Error('nocar');
+  const dpn=(await btCmd('ATDPN').catch(()=>'')).replace(/^A/i,'').trim(),can=/^[6-9A-C]/i.test(dpn);
+  step('obd_read');
+  const codes=parseDtc(await btCmd('03',10000),can);
+  const rd=parseReady(await btCmd('0101').catch(()=>''));
+  const vm=(await btCmd('ATRV').catch(()=>'')).match(/\d+(\.\d+)?\s?V/i);
+  const vin=parseVin(await btCmd('0902',10000).catch(()=>''));
+  const odo=parseOdo(await btCmd('01A6').catch(()=>''));
+  return {codes,ready:rd&&rd.ready,mil:!!(rd&&rd.mil),volt:vm?vm[0].replace(/\s/g,''):null,vin,odo};
+}
+function obdConnect(keep){
+  const rer=()=>{if(S.screen==='check'){const y=window.scrollY;renderCheck();window.scrollTo(0,y)}};
+  S.obd='busy';S.obdSrc='live';S.obdStep='obd_pick';S.obdErr=null;
+  const p=obdRead(k=>{S.obdStep=k;rer()});   /* requestDevice runs inside this tap, as Web Bluetooth requires */
+  rer();
+  p.then(r=>{S.obdData={codes:r.codes.map(dtcInfo),ready:r.ready,mil:r.mil,volt:r.volt,vin:r.vin,odo:r.odo};S.obd='done';tick10()})
+   .catch(e=>{const m=e&&e.message,n=e&&e.name;
+     if(n==='NotFoundError'&&!BT.dev){S.obd=null;S.obdSrc=null}
+     else{S.obd='error';S.obdErr=m==='nouart'?'obd_e_uart':m==='nocar'?'obd_e_car':m==='timeout'?'obd_e_timeout':m==='disconnected'?'obd_e_disc':'obd_e_gen';
+       if(m==='nouart'||m==='disconnected'){try{BT.dev&&BT.dev.gatt.disconnect()}catch(x){}BT.dev=null;BT.tx=BT.rx=null}}})
+   .finally(rer);
+}
 /* VIN: validation, decoding against the demo database, online lookup */
 const VCH='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
 const validVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v);
@@ -1354,7 +1464,7 @@ const DB={
   async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('checkins',mode);const r=fn(t.objectStore('checkins'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})},
   put(v){return this.tx('readwrite',s=>s.put(v))},all(){return this.tx('readonly',s=>s.getAll())},
   del(id){return this.tx('readwrite',s=>s.delete(id))},clear(){return this.tx('readwrite',s=>s.clear())}};
-const SAVE_KEYS=['ans','note','img','ph','why','obd','voice','vv','draft','start','end','reportNo','sent'];
+const SAVE_KEYS=['ans','note','img','ph','why','obd','obdData','obdSrc','voice','vv','draft','start','end','reportNo','sent'];
 function saveCheckin(r){
   if(!S.car||!S.cid)return;
   const st={};SAVE_KEYS.forEach(k=>st[k]=S[k]);

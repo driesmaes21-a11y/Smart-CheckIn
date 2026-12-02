@@ -1,5 +1,5 @@
 /* Offline cache for the standalone (home screen) version. Not used inside the Claude artifact. */
-const CACHE='sci-v11';
+const CACHE='sci-v12';
 const FILES=['./','./index.html','./pdf.js','./demo-db.js','./manifest.json','./kamux-icon-32-v2.png','./kamux-icon-180-v2.png','./kamux-icon-192-v2.png','./kamux-icon-512-v2.png',
  './Barlow-Regular.ttf','./Barlow-SemiBold.ttf','./BarlowCondensed-ExtraBoldItalic.ttf',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
