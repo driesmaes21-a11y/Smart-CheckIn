@@ -304,19 +304,14 @@ button:has(> .sy){display:inline-flex;align-items:center;justify-content:center;
 .mbtn.danger{color:var(--red)}
 .mrow .lang{margin:0}
 body.green .top{display:none}
-html.vt #app{view-transition-name:screen}
-html.vt .top{view-transition-name:navbar}
-html.vt .tbar{view-transition-name:toolbar}
-::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-group(screen){animation-duration:380ms;animation-timing-function:cubic-bezier(.2,.85,.25,1)}
-html[data-dir=fwd]::view-transition-old(screen){animation:vt-out-l 380ms cubic-bezier(.2,.85,.25,1) both}
-html[data-dir=fwd]::view-transition-new(screen){animation:vt-in-r 380ms cubic-bezier(.2,.85,.25,1) both}
-html[data-dir=back]::view-transition-old(screen){animation:vt-out-r 380ms cubic-bezier(.2,.85,.25,1) both}
-html[data-dir=back]::view-transition-new(screen){animation:vt-in-l 380ms cubic-bezier(.2,.85,.25,1) both}
-@keyframes vt-in-r{from{transform:translateX(100vw)}}
-@keyframes vt-out-l{to{transform:translateX(-30vw);opacity:.5}}
-@keyframes vt-in-l{from{transform:translateX(-30vw);opacity:.5}}
-@keyframes vt-out-r{to{transform:translateX(100vw)}}
+/* push/pop: only the visible content slides; fixed bars stay put (cheap, one layer per visible block) */
+.nav-in-r{animation:nav-in-r 320ms cubic-bezier(.22,.9,.3,1) both}
+.nav-in-l{animation:nav-in-l 320ms cubic-bezier(.22,.9,.3,1) both}
+.nav-fade{animation:nav-fade 220ms ease-out both}
+@keyframes nav-in-r{from{transform:translate3d(36px,0,0);opacity:0}}
+@keyframes nav-in-l{from{transform:translate3d(-36px,0,0);opacity:0}}
+@keyframes nav-fade{from{opacity:0}}
+.nav-hold{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.menu{animation:none}.navttl{transition:none}}
 
 /* sheet detents: fixed large height, rests at medium first */
@@ -1359,7 +1354,9 @@ const SAVE_KEYS=['ans','note','img','ph','why','obd','voice','vv','draft','start
 function saveCheckin(r){
   if(!S.car||!S.cid)return;
   const st={};SAVE_KEYS.forEach(k=>st[k]=S[k]);
-  DB.put({id:S.cid,at:S.end||Date.now(),car:S.car.adhoc?JSON.parse(JSON.stringify(S.car)):null,plate:S.car.plate,name:S.car.name,km:S.km,user:{name:S.user.name,id:S.user.id},level:r.level,lo:r.lo,hi:r.hi,nok:r.nok.length,state:JSON.parse(JSON.stringify(st))}).catch(()=>{});
+  const rec={id:S.cid,at:S.end||Date.now(),car:S.car.adhoc?{...S.car}:null,plate:S.car.plate,name:S.car.name,km:S.km,user:{name:S.user.name,id:S.user.id},level:r.level,lo:r.lo,hi:r.hi,nok:r.nok.length,state:st};
+  /* written after the screen transition so the animation is not held up */
+  setTimeout(()=>DB.put(rec).catch(()=>{}),400);
 }
 function openCheckin(rec){
   const car=CARS.find(c=>c.plate===rec.plate)||rec.car;if(!car)return;
@@ -1403,8 +1400,15 @@ const NAV={
 function go(screen,o={}){
   const from=S.screen;S.sy=S.sy||{};S.sy[from]=window.scrollY;
   const dir=o.dir||((ORDER[screen]||0)>=(ORDER[from]||0)?'fwd':'back');
-  const run=()=>{S.screen=screen;render();window.scrollTo(0,dir==='back'&&S.sy[screen]?S.sy[screen]:0)};
-  if(screen!==from&&document.startViewTransition&&!RM()){const h=document.documentElement;h.dataset.dir=dir;h.classList.add('vt');const t=document.startViewTransition(run);t.finished.finally(()=>h.classList.remove('vt'))}else run();
+  S.screen=screen;render();window.scrollTo(0,dir==='back'&&S.sy[screen]?S.sy[screen]:0);
+  if(screen===from||RM())return;
+  const vh=window.innerHeight,cls=dir==='back'?'nav-in-l':'nav-in-r';
+  const els=[...app.children].filter(e=>{if(e.matches('.tbar,.sheet,.hud,.undo,.viewer'))return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<vh});
+  const fx=[...app.querySelectorAll('.tbar')];
+  /* hold the first frame while the new screen is built, then run, so the slide never skips its start */
+  const all=[...els,...fx];els.forEach(e=>e.classList.add(cls,'nav-hold'));fx.forEach(e=>e.classList.add('nav-fade','nav-hold'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{all.forEach(e=>e.classList.remove('nav-hold'));
+    setTimeout(()=>all.forEach(e=>e.classList.remove(cls,'nav-fade')),380)}));
 }
 function goBack(){const n=NAV[S.screen]&&NAV[S.screen]();if(!n||!n.back)return;if(S.screen==='check')stopRec();go(n.back[0],{dir:'back'})}
 let IO=null;
